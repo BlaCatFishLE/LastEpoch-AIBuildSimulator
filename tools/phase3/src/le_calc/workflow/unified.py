@@ -1286,7 +1286,7 @@ def render_stage(
         recompute_endpoint=endpoint,
     )
     # Optional immutable editor snapshot; cannot overwrite computational bindings.
-    for key in ('read_only', 'editor_url', 'editor_snapshot'):
+    for key in ('read_only', 'editor_url', 'editor_snapshot', 'timeline_url'):
         if report_context and key in report_context:
             binding[key] = copy.deepcopy(report_context[key])
     scenario_binding = _scenario_binding(plan, result)

@@ -1,5 +1,7 @@
 # docs 索引
 
+首次接手见 [上手指南](agent-quickstart.zh-CN.md)，包含导入、统一 DPS、时间轴和交接步骤。 [v0.5.0 说明](releases/v0.5.0.zh-CN.md) [v0.5.0 说明](releases/v0.5.0.zh-CN.md)
+
 本目录是公开仓库的文档入口。新存档先按仓库根 [AGENTS.md](../AGENTS.md) 的日常顺序导入，再按当前构筑匹配知识；下列资料按需读取，不需要在导入前通读。
 
 ## 1. 现行文档（优先）

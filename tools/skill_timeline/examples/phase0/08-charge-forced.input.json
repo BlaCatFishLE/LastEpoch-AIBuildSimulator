@@ -1,0 +1,49 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "08-charge-forced",
+  "settings": {
+    "stop_cast_s": 3,
+    "observe_until_s": 10,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      },
+      "charges": {
+        "max": 2,
+        "initial": 2,
+        "recovery_s": 5,
+        "recovery_start": "start",
+        "recovery_mode": "sequential"
+      }
+    }
+  },
+  "effects": {},
+  "tracks": [
+    {
+      "skill_id": "main",
+      "manual_times_s": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

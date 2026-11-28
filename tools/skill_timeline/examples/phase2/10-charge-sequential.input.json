@@ -1,0 +1,83 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "10-charge-sequential",
+  "settings": {
+    "stop_cast_s": 10,
+    "observe_until_s": 20,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      },
+      "charges": {
+        "max": 2,
+        "initial": 2,
+        "recovery_s": 10,
+        "recovery_start": "start",
+        "recovery_mode": "sequential"
+      }
+    },
+    "support": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "power",
+          "trigger": "activation"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "power": {
+      "name": "验算Buff",
+      "kind": "buff",
+      "owner_scope": "actor",
+      "duration_s": 2,
+      "instance_policy": "replace",
+      "refresh": "reset",
+      "modifiers": [
+        {
+          "stat": "cooldown_recovery",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "tracks": [
+    {
+      "skill_id": "support",
+      "manual_times_s": [
+        2
+      ]
+    },
+    {
+      "skill_id": "main",
+      "manual_times_s": [
+        0,
+        1
+      ]
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

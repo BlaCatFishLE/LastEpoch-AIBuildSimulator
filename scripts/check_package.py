@@ -50,6 +50,13 @@ REQUIRED_FILES = [
     "scripts/le.ps1",
     "scripts/le_commands.py",
     "scripts/fetch_dataset.ps1",
+    "tools/bd_editor/service.py",
+    "tools/bd_editor/timeline.py",
+    "tools/skill_timeline/skilltimeline/engine.py",
+    "tools/skill_timeline/skilltimeline/web/index.html",
+    "tools/skill_timeline/skilltimeline/web/app.js",
+    "tools/phase3/rules/skill-timing-v1.json",
+    "tools/phase3/rules/timeline-support-v1.json",
     "examples/_template/case.json",
     "knowledge/README.md",
     "knowledge/definitions/index.json",
@@ -129,7 +136,7 @@ MACHINE_PATH_RE = re.compile(
 )
 
 #: Personal identity / author-local machine markers: never acceptable.
-#: Placeholder user names used by synthetic test fixtures (e.g. C:\\Users\\x\\...)
+#: Placeholder user names used by synthetic test fixtures
 #: are allowed; real profile names are not.
 PERSONAL_MARKERS = (
     ("author-handle", re.compile("97" "393")),

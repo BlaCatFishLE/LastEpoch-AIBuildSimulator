@@ -1,0 +1,89 @@
+{
+  "schema": "le-knowledge-mechanism-v1",
+  "mechanism_id": "timeline-auxiliary-lifecycle",
+  "revision": 1,
+  "title": {
+    "zh": "BH 时间轴辅助技能动作、资源与 Buff 生命周期"
+  },
+  "aliases": [
+    "Prepared Wards",
+    "Meteor",
+    "Flame Ward",
+    "Enchant Weapon",
+    "Frost Wall",
+    "时间轴辅助技能"
+  ],
+  "selectors": [
+    {
+      "kind": "ability",
+      "namespace": "ability",
+      "ids": [
+        "me27",
+        "fw3d",
+        "sb44eQ",
+        "fr4wl"
+      ]
+    }
+  ],
+  "applicability": {
+    "components": [
+      "cast",
+      "cooldown",
+      "buff",
+      "frequency"
+    ],
+    "notes": "按当前冻结 BD 树解析四个辅助技能；只统计 BH 伤害。目标冰缓/冻结保持独立；有排入的关联技能时，Buff 由时间轴管理。"
+  },
+  "rule_ref": {
+    "kind": "ruleset_rule",
+    "ref": "le-timeline-support-v1",
+    "path": "tools/phase3/rules/timeline-support-v1.json",
+    "locator": "skills"
+  },
+  "parameter_bindings": [
+    {
+      "parameter": "timing",
+      "source": "current:frozen BuildSpec + dataset skills/effects",
+      "note": "动作率 as×speedMultiplier；局部节点与全局贡献分池；充能恢复率取倒数。"
+    },
+    {
+      "parameter": "duration",
+      "source": "tools/phase3/rules/timeline-support-v1.json",
+      "unit": "seconds",
+      "note": "Frost Wall 6秒和 Enchant Weapon 5秒为用户输入；其他基础/节点增量见证据。"
+    },
+    {
+      "parameter": "trigger",
+      "source": "current:le_pass_times_s",
+      "note": "仅已分配 Prepared Wards 时启用；墙至少0.2秒；FW有充能释放一次，无则跳过。"
+    }
+  ],
+  "handler_ref": {
+    "module": "tools.bd_editor.timeline_support",
+    "symbol": "resolve_supports",
+    "note": "调度复用同级 SkillTimeline DynamicLE/engine；动态效果复用统一 plan-v4 执行链。"
+  },
+  "evidence_state": "assumed",
+  "implementation_state": "validated",
+  "evidence_refs": [
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md",
+      "note": "目录事实、官方 Prepared Wards、用户确认的时长/瞬发/重置约定分开记录。"
+    }
+  ],
+  "validation_refs": [
+    "tools/bd_editor/tests/test_timeline.py",
+    "docs/design/skill-timeline-mode.zh-CN.md#辅助技能与非基准-bh-扩展2026-11-15"
+  ],
+  "research_notes": {
+    "open_questions": [
+      "Craterborn 游戏内重复释放的刷新语义仍未实测；本轮采用用户确认的重置模型。",
+      "辅助技能自身伤害及其他未绑定节点交互不在本轮范围。"
+    ]
+  },
+  "case_scope": [
+    "black-hole"
+  ],
+  "reuse_mode": "shared"
+}

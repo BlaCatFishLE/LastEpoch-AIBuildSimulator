@@ -28,6 +28,10 @@ function showCalculation(info){
     if(result.normalization_count)html+=`<p class="help">${esc(result.normalization_count)} 条导入词缀已按当前装备基底恢复取值，完整数值见详情中的装备页。</p>`;
     html+='<p class="help">报告保留计算时的完整配置、条件与各乘区。'+(info.stale||info.status!=='completed'?'此链接属于上次成功计算。':'')+'</p>';
   }
+  if(info.timeline){
+    const t={...info.timeline,stale:info.stale||info.timeline.stale};
+    html+=`<section class="section"><h3>时间轴模式${t.stale?' · 待更新':''}</h3><div class="dps-value">${esc(format(t.dps))}<small>时间轴平均 DPS · 观察 ${esc(t.observe_until_s)} 秒</small></div><p>总伤害 ${esc(format(t.damage))}</p><p class="help">停止释放 ${esc(t.stop_cast_s)} 秒 · ${t.stale?'构筑或条件已更改，结果属于上次保存的配置。':'来自已保存的释放与 Buff 窗口。'}</p><a class="report-link" href="${esc(t.url)}" target="_blank" rel="noopener">调整时间轴 →</a></section>`;
+  }
   if(info.research_url)html+=`<div class="research-handoff"><p class="help">${info.status==='completed'?'仍有部分来源待确认，可交接任务补齐。':'需要补充计算能力。'}任务已保存，复制给当前对话中的 agent 继续处理。</p><button id="copy-research">复制研究任务</button><a href="${esc(info.research_url)}" download="bd-research-task.json">下载任务</a><p class="help">等待交接，尚未启动 agent。</p></div>`;
   if(info.status==='idle')html+='<button id="choose-main-skill">选择主技能与条件</button>';
   $('#calculation-result').innerHTML=html;
@@ -37,6 +41,7 @@ function showCalculation(info){
     const holder=document.createElement('div');holder.id='calculation-comparison';holder.className='section';$('#calculation-result').append(holder);compareCalculations(info,holder);
   }
 }
+window.addEventListener('focus',()=>{if(doc&&!pendingSaves)loadCalculation();});
 async function compareCalculations(current,holder){
   const id=doc.id,baseline=baseDoc.id,sequence=editSequence;
   try{

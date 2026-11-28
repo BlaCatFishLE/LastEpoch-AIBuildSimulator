@@ -1,0 +1,50 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "20 · 手动点精确编辑",
+  "settings": {
+    "stop_cast_s": 3,
+    "observe_until_s": 3,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {
+      "cast_speed_multiplier": 1,
+      "attack_speed_multiplier": 1,
+      "cooldown_reduction": 0,
+      "cooldown_recovery": 0,
+      "damage_flat": 0,
+      "damage_increased": 0,
+      "damage_multiplier": 1
+    },
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "合成验算技能",
+      "instant": false,
+      "base_action_s": 1,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      },
+      "applications": []
+    }
+  },
+  "effects": {},
+  "tracks": [
+    {
+      "skill_id": "main",
+      "manual_times_s": [
+        1.5,
+        2
+      ]
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

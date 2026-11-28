@@ -1,0 +1,135 @@
+{
+  "schema": "le-knowledge-mechanism-v1",
+  "mechanism_id": "skill-timing-node-modifiers",
+  "revision": 1,
+  "title": {
+    "zh": "技能树/被动节点的时序修正资料口径",
+    "en": "Timing modifiers from skill-tree and passive nodes (data layer)"
+  },
+  "aliases": [
+    "node timing modifier",
+    "Cooldown (seconds)",
+    "Increased Cooldown Recovery Speed",
+    "Charges",
+    "Max Duration",
+    "timing-property-map",
+    "节点修正"
+  ],
+  "selectors": [
+    {
+      "kind": "mechanism",
+      "namespace": "mechanism",
+      "ids": [
+        "skill-timing-node-modifiers"
+      ]
+    }
+  ],
+  "applicability": {
+    "components": [
+      "cast",
+      "cooldown",
+      "frequency",
+      "buff"
+    ],
+    "notes": "覆盖 effects 表中 owner 为节点的 stat_mod 效果中与时间语义相关的 1,104 条记录；作用域分技能树内（目标技能）与职业被动/编织者全局。节点修正值依赖当前 BD 已投点数，基础/每点值由资料层给出。",
+    "tags": []
+  },
+  "rule_ref": {
+    "kind": "dataset_entity",
+    "ref": "effects (owner=node) + timing-property-map",
+    "path": "data/releases/phase1-dataset-003/data.sqlite",
+    "locator": "effects[owner_entity_id LIKE 'node:%']"
+  },
+  "parameter_bindings": [
+    {
+      "parameter": "timing_category",
+      "source": "tools/research/skill_timing/data/timing-property-map.json#/node_stat_names",
+      "note": "按 effects 的 stat 显示名分类；property 号不是全局身份（同一号在不同技能树表示不同属性）。"
+    },
+    {
+      "parameter": "modifier_value",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/modifiers/records[]",
+      "unit": "display text + numeric",
+      "per_point": true,
+      "note": "value.display 为 +N%/-N/固定值；点数缩放由当前 BuildSpec 已投点数决定。"
+    },
+    {
+      "parameter": "target_scope",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/modifiers/records[].target_scope",
+      "note": "skill_tree_skill（含目标技能）/ player_global / weaver_global（目标 not_applicable）。"
+    }
+  ],
+  "handler_ref": {
+    "module": "tools.bd_editor.timeline_support",
+    "symbol": "resolve_supports",
+    "note": "现有实现按节点 effect 的 stat_name 文本收集 cast speed / cooldown / ICR / charges；本条给出全量分类与作用域，供后续通用化。"
+  },
+  "aggregation": {
+    "operation": "frequency",
+    "stacking_policy": "linear_per_stack",
+    "order_policy": "同池修正先按作用域过滤（技能树内 vs 全局），再按点数线性缩放；最终值由当前 BD 绑定。"
+  },
+  "evidence_state": "derived",
+  "implementation_state": "not_implemented",
+  "evidence_refs": [
+    {
+      "kind": "dataset",
+      "locator": "data/releases/phase1-dataset-003/data.sqlite#effects[owner_entity_id LIKE 'node:%']",
+      "note": "节点 stat 效果及 raw_text/extensions.stat。"
+    },
+    {
+      "kind": "dataset",
+      "locator": "data/releases/phase1-dataset-003/data.sqlite#entity_relationships[relationship_type=tree_node_modifies_skill]",
+      "note": "节点→目标技能关联（1,510 条）；技能树内修正的目标绑定。"
+    },
+    {
+      "kind": "report",
+      "locator": "archive://reports/research/skill-timing/skill-timing-20261115-full/timing-modifiers.json",
+      "note": "1,104 条时序修正全量记录与分类计数。"
+    },
+    {
+      "kind": "document",
+      "locator": "docs/contracts/skill-timing-fields.zh-CN.md#7",
+      "note": "modifiers 字段口径与 property 非唯一性说明。"
+    }
+  ],
+  "validation_refs": [
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/validation-report.json",
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/coverage-summary.json#/modifiers"
+  ],
+  "interaction_requirements": [
+    {
+      "with": "skill-timing-cooldown-charges",
+      "requirement": "cooldown 类修正进入 ICR/flat 池；charge 类修正增加充能上限；不能把同类修正重复计入两个池。",
+      "evidence_locator": "tools/bd_editor/timeline_support.py"
+    },
+    {
+      "with": "timeline-auxiliary-lifecycle",
+      "requirement": "duration 类修正用于辅助技能 Buff 时长（duration_node）；作用域与点数必须与 BuildSpec 冻结值一致。",
+      "evidence_locator": "tools/phase3/rules/timeline-support-v1.json"
+    }
+  ],
+  "research_notes": {
+    "checked_sources": [
+      "tools/research/skill_timing/data/timing-property-map.json",
+      "archive://reports/research/skill-timing/skill-timing-20261115-full/timing-modifiers.json"
+    ],
+    "open_questions": [
+      "Q-13/Q-16：节点 property 号局部复用，只有 363/1,104 条可解析到 stats.stat_id；需要目录侧命名空间说明。",
+      "Q-09：装备侧时序修正无法绑定物品实例（item_mod_key 未解码）。",
+      "逐技能的修正目标绑定仍需官方节点树或逆向数据补齐。"
+    ],
+    "requery_when": [
+      "目录补充节点 property 命名空间后",
+      "装备 mod key 解码后",
+      "新技能接入时"
+    ]
+  },
+  "compatibility_baseline": {
+    "baseline_id": "phase1-dataset-003 / skill-timing-v1",
+    "game_version": "1.5.2 数据",
+    "note": "节点修正数值为目录显示值；游戏内实际叠乘/取整规则未验证。"
+  },
+  "case_scope": [],
+  "reuse_mode": "shared"
+}

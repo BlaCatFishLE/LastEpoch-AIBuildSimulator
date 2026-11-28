@@ -1,0 +1,35 @@
+{
+  "cast_starts_s": {
+    "support": [
+      0,
+      3,
+      6
+    ],
+    "main": [
+      1,
+      4,
+      6.9
+    ]
+  },
+  "damage": [
+    [
+      1,
+      200
+    ],
+    [
+      4,
+      200
+    ],
+    [
+      6.9,
+      200
+    ]
+  ],
+  "observed_damage": 600,
+  "buff_activation_times_s": [
+    0.5,
+    3.5,
+    6.5
+  ],
+  "buff_final_expiry_s": 9.5
+}

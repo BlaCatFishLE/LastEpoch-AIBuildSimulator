@@ -1,0 +1,31 @@
+{
+  "cast_starts_s": {
+    "main": [
+      0,
+      0.5
+    ]
+  },
+  "damage": [
+    [
+      2,
+      100
+    ],
+    [
+      2.5,
+      100
+    ]
+  ],
+  "observed_damage": 200,
+  "forced_casts": [
+    {
+      "skill_id": "main",
+      "start_s": 0.5,
+      "conflicts": [
+        "action_busy",
+        "cooldown"
+      ]
+    }
+  ],
+  "action_busy_until_s": 2.5,
+  "cooldown_ready_after_last_cast_s": 5.5
+}

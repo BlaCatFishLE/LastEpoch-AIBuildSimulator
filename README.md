@@ -17,6 +17,7 @@ Last Epoch 离线构筑工具集：从本机离线存档导入构筑 → 匹配�
 | Ballista / Armed Construction 到期与销毁爆炸口径 | **partial**（玩家侧尚有未建模来源） |
 | 词缀库、构筑知识检索、离线 HTML 报告、本机条件重算 | 支持 |
 | 本机 BD 编辑器（`le.ps1 editor`，v0.4.2 新增） | 支持（限定范围） | 导入 BuildSpec/编辑器配置，调整装备/词缀/被动/专精/神像/祝福与条件；计算复用统一链路 |
+| 时序实验室 | 黑洞与 Flame Reave 已建模变体计伤，支持本职业轨道、自动释放、动态 Buff 与时序摘要 |
 | 其它技能/天赋、完整循环与实战 DPS、组队 Buff、法力消耗、完整战斗生命周期 | **不支持** |
 | 完整回归、所有机制实测确认 | **不承诺** |
 
@@ -126,6 +127,12 @@ py -3.12 -m venv .venv
 - 条件独立保存并参与差异；修改后生成新求值，不覆盖旧结果。编辑器工作区在本机 `data/editor-workspace/`，已 gitignore，不随仓库分发。
 - 控件、保存与计算边界见 [tools/bd_editor/README.zh-CN.md](tools/bd_editor/README.zh-CN.md)；玩家投影契约见 [docs/contracts/bd-editor-player-projection.md](docs/contracts/bd-editor-player-projection.md)。
 
+### 时间轴模式（v0.5.0）
+
+在编辑器成功计算后，打开「查看完整计算详情 → 时间轴模式」。可以添加本职业技能轨道、安排手动或自动释放、设条件窗口，并把模拟总伤害和平均 DPS 保存到编辑台。引擎和网页随仓库分发。用法、支持范围和 agent 交接见 [上手指南](docs/agent-quickstart.zh-CN.md)。
+
+独立示例可从 `tools/skill_timeline/` 执行 `python -m skilltimeline serve --port 8871`。真实 BD 使用编辑器的 `8766` 入口。
+
 ## 知识检索
 
 机制/技能知识以 `knowledge/` 下的 JSON 为权威源；SQLite 索引是生成物，可删除重建。
@@ -174,7 +181,7 @@ scripts/          统一入口 le.ps1、命令实现、打包/校验、dataset �
 config/           通用配置模板（project.json 等）；本机配置与密钥不入库
 data/             词缀库、映射、data/current.json 与本地 dataset（大文件不入库）
 knowledge/        机制/技能知识 JSON 权威源与生成索引
-tools/            实现模块：save_import / build_import / bd_editor（本机编辑器）/ affix_db / phase3（计算引擎）/ knowledge / ingest / extract-game
+tools/            实现模块：save_import / build_import / bd_editor（本机编辑器）/ skill_timeline（时序）/ affix_db / phase3（计算引擎）/ knowledge / ingest / extract-game
 docs/             现行文档、契约、证据（见 docs/README.md）
 examples/         用户本地案例目录；仓库只保留 _template 模板
 data/editor-workspace/  本机 BD 编辑器工作区（草稿/保存版本/求值；gitignored，不公开）

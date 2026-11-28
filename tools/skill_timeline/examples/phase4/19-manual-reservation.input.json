@@ -1,0 +1,61 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "19-manual-reservation",
+  "settings": {
+    "stop_cast_s": 5,
+    "observe_until_s": 6,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "自动技能",
+      "instant": false,
+      "base_action_s": 2,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      }
+    },
+    "manual": {
+      "name": "手动技能",
+      "instant": false,
+      "base_action_s": 1,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      }
+    }
+  },
+  "effects": {},
+  "tracks": [
+    {
+      "skill_id": "main",
+      "manual_times_s": [],
+      "auto": {
+        "mode": "fastest",
+        "start_s": 0,
+        "end_s": 5
+      }
+    },
+    {
+      "skill_id": "manual",
+      "manual_times_s": [
+        1
+      ]
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

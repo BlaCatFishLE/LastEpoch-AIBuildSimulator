@@ -1,0 +1,82 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "18-dynamic-auto",
+  "settings": {
+    "stop_cast_s": 8,
+    "observe_until_s": 8,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      },
+      "cooldown": {
+        "base_s": 10,
+        "start": "start"
+      }
+    },
+    "support": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "recovery",
+          "trigger": "activation"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "recovery": {
+      "name": "合成验算Buff",
+      "kind": "buff",
+      "duration_s": 20,
+      "owner_scope": "actor",
+      "instance_policy": "replace",
+      "refresh": "reset",
+      "modifiers": [
+        {
+          "stat": "cooldown_recovery",
+          "op": "add",
+          "value": 0.6666666666666666
+        }
+      ]
+    }
+  },
+  "tracks": [
+    {
+      "skill_id": "support",
+      "manual_times_s": [
+        4
+      ]
+    },
+    {
+      "skill_id": "main",
+      "manual_times_s": [],
+      "auto": {
+        "mode": "on_ready",
+        "start_s": 0,
+        "end_s": 8
+      }
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

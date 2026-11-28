@@ -13,7 +13,8 @@ import secrets
 import sqlite3
 import sys
 import uuid
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -438,18 +439,44 @@ class Workspace:
         return problems
 
 def serve(root=ROOT,port=8766,tool_home=None,storage=None):
-    workspace=Workspace(root,tool_home,storage);token=secrets.token_urlsafe(32)
+    token=secrets.token_urlsafe(32)
     from calculation import CalculationManager
-    calculations=CalculationManager(workspace,port)
+    from timeline import TimelineMode,library
+
+    def open_workspace():
+        workspace = Workspace(root, tool_home, storage)
+        calculations = CalculationManager(workspace, port)
+        return workspace, calculations, TimelineMode(workspace, calculations)
+
     class Handler(BaseHTTPRequestHandler):
+        timeout = 15
+
         def reply(self,status,value,kind='application/json; charset=utf-8'):
             content=json.dumps(value,ensure_ascii=False,allow_nan=False).encode() if kind.startswith('application/json') else value
+            self.response = status, content, kind
+
+        def send_reply(self):
+            status, content, kind = self.response
             self.send_response(status);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(content)));self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(content)
         def log_message(self,*args):pass
         def do_GET(self):
+            requests.submit(self.route_get).result()
+            self.send_reply()
+
+        def route_get(self):
             try:
                 if self.headers.get('Host') not in (f'127.0.0.1:{port}',f'localhost:{port}'):self.reply(403,{'error':'仅支持本机地址访问'});return
                 u=urlparse(self.path);q={k:v[0] for k,v in parse_qs(u.query).items()}
+                if u.path=='/timeline':
+                    self.reply(200,timelines.page(q['id'],q['evaluation'],token),'text/html; charset=utf-8');return
+                if u.path.startswith('/timeline-assets/'):
+                    name=u.path.rsplit('/',1)[-1]
+                    if name not in ('app.js','style.css','ui-model.mjs'):raise ValueError('资源不存在')
+                    content=(library(workspace.root)/'skilltimeline/web'/name).read_text(encoding='utf-8')
+                    if name=='app.js':content=content.replace("from '/ui-model.mjs'", "from '/timeline-assets/ui-model.mjs'")
+                    self.reply(200,content.encode(),'text/css; charset=utf-8' if name.endswith('.css') else 'text/javascript; charset=utf-8');return
+                if u.path=='/api/timeline/bootstrap':
+                    self.reply(200,timelines.bootstrap(q['id'],q['evaluation']));return
                 if u.path=='/':
                     page=(Path(__file__).parent/'web/index.html').read_text(encoding='utf-8').replace('__EDITOR_TOKEN__',token);self.reply(200,page.encode(),'text/html; charset=utf-8');return
                 if u.path=='/calculation-plan':self.reply(200,(Path(__file__).parent/'web/calculation-plan.html').read_bytes(),'text/html; charset=utf-8');return
@@ -473,12 +500,27 @@ def serve(root=ROOT,port=8766,tool_home=None,storage=None):
             except Exception as e:self.reply(500,{'error':'数据读取失败：'+str(e)})
         def do_POST(self):
             try:
-                if self.headers.get('X-LE-Editor')!=token:self.reply(403,{'error':'请从本机编辑页面发起操作'});return
+                if self.headers.get('X-LE-Editor')!=token:
+                    self.reply(403,{'error':'请从本机编辑页面发起操作'})
+                    self.send_reply()
+                    return
                 origin=self.headers.get('Origin')
-                if origin and urlparse(origin).netloc!=self.headers.get('Host'):self.reply(403,{'error':'请求来源不匹配'});return
+                if origin and urlparse(origin).netloc!=self.headers.get('Host'):
+                    self.reply(403,{'error':'请求来源不匹配'})
+                    self.send_reply()
+                    return
                 length=int(self.headers.get('Content-Length','0'))
                 if not 0<length<=12*1024*1024:raise ValueError('配置文件大小需在 12 MB 内')
-                req=json.loads(self.rfile.read(length));path=urlparse(self.path).path
+                req=json.loads(self.rfile.read(length))
+            except ValueError as e:
+                self.reply(400,{'error':str(e)})
+            else:
+                requests.submit(self.route_post, req).result()
+            self.send_reply()
+
+        def route_post(self, req):
+            try:
+                path=urlparse(self.path).path
                 if path=='/api/new':data=workspace.save({'name':req.get('name'),'build_spec':workspace.new_spec(req.get('class_id',1),req.get('mastery',0),req.get('level',100))},True)
                 elif path=='/api/import':
                     if req.get('source'):
@@ -500,6 +542,10 @@ def serve(root=ROOT,port=8766,tool_home=None,storage=None):
                 elif path=='/api/item-preview':data=workspace.preview_item(req)
                 elif path=='/api/export-calculation':workspace.check_shape(req['build_spec']);data=build_calculation_input(req['build_spec'])
                 elif path=='/api/calculate':data=calculations.start(req)
+                elif path in ('/api/timeline/simulate','/api/timeline/save','/api/timeline/validate'):
+                    if path.endswith('/validate'):
+                        data=timelines.validate_document(req['id'],req['evaluation'],req['document'])
+                    else:data=timelines.simulate(req['id'],req['evaluation'],req['document'],save=path.endswith('/save'))
                 elif path=='/api/restore':
                     doc=workspace.get(req['id']);revision=req.get('revision','')
                     if not re.fullmatch(r'[a-f0-9]{64}',revision):raise ValueError('版本无效')
@@ -508,10 +554,13 @@ def serve(root=ROOT,port=8766,tool_home=None,storage=None):
                 self.reply(200,data)
             except (ValueError,KeyError,TypeError) as e:self.reply(400,{'error':str(e)})
             except Exception as e:self.reply(500,{'error':'操作失败：'+str(e)})
-    server=HTTPServer(('127.0.0.1',port),Handler)
-    print(f'BD 编辑平台：http://127.0.0.1:{port}/',flush=True)
-    try:server.serve_forever()
-    finally:server.server_close()
+    # The workspace thread owns SQLite connections and serializes editor writes.
+    # Socket threads wait for request bytes and deliver responses independently.
+    with ThreadPoolExecutor(max_workers=1, thread_name_prefix='bd-editor') as requests:
+        workspace, calculations, timelines = requests.submit(open_workspace).result()
+        with ThreadingHTTPServer(('127.0.0.1', port), Handler) as server:
+            print(f'BD 编辑平台：http://127.0.0.1:{port}/', flush=True)
+            server.serve_forever()
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description='本机 BD 编辑平台');p.add_argument('--port',type=int,default=8766);p.add_argument('--tool-home',default=os.environ.get('LE_TOOL_NATIVE_HOME'));p.add_argument('--storage');a=p.parse_args();serve(port=a.port,tool_home=a.tool_home,storage=a.storage)

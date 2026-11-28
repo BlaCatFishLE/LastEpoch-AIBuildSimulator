@@ -1,7 +1,7 @@
 {
   "schema": "le-knowledge-mechanism-v1",
   "mechanism_id": "bh-cond-craterborn",
-  "revision": 3,
+  "revision": 4,
   "title": {
     "zh": "Craterborn（Meteor 后：火穿 + 施法速度）",
     "en": "Craterborn (Meteor buff: fire penetration + cast speed)"
@@ -64,6 +64,11 @@
       "parameter": "state",
       "source": "current:scenario#/states",
       "note": "临时 Buff 默认关闭，目标条件单独声明；单次就绪不等于循环常驻。"
+    },
+    {
+      "parameter": "timeline lifecycle",
+      "source": "tools/phase3/rules/timeline-support-v1.json#skills",
+      "note": "有排入关联辅助技能时，以该技能生效/重置/到期为准；覆盖固定开关和独立窗口。"
     }
   ],
   "handler_ref": {
@@ -81,12 +86,12 @@
     },
     {
       "kind": "document",
-      "locator": "archive://reports/black-hole/save-build-bh-affix-db/conditional-evaluation.json#/evaluation/effects/7",
+      "locator": "reports/black-hole/save-build-bh-affix-db/conditional-evaluation.json#/evaluation/effects/7",
       "note": "当前 run 求值：未激活（默认关闭）。"
     },
     {
       "kind": "document",
-      "locator": "archive://reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/meteor.craterborn",
+      "locator": "reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/meteor.craterborn",
       "note": "条件重算通道状态与支持级别。"
     },
     {
@@ -96,25 +101,30 @@
     },
     {
       "kind": "document",
-      "locator": "docs/mechanisms.md#35-机制条目总表",
+      "locator": "docs/mechanisms.md#3.5",
       "note": "条件 Buff 支持级别分类表。"
     },
     {
       "kind": "document",
-      "locator": "archive://examples/black-hole/inputs/calculation-input.affix-db.json#/skills/specializations/1/nodes/6/points",
+      "locator": "examples/black-hole/inputs/calculation-input.affix-db.json#/skills/specializations/1/nodes/6/points",
       "note": "迁移前案例参数定位，仅作证据"
     },
     {
       "kind": "document",
-      "locator": "archive://examples/black-hole/scenario/conditional-scenario.json#/states/player.craterborn_active",
+      "locator": "examples/black-hole/scenario/conditional-scenario.json#/states/player.craterborn_active",
       "note": "迁移前案例参数定位，仅作证据"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md",
+      "note": "用户确认的时序模型与目录持续参数；不改变既有伤害公式。"
     }
   ],
   "validation_refs": [
     "tools/phase3/tests/test_conditional_recompute.py::RecomputeEffectDirectionTests::test_craterborn_penetration_and_cast_speed",
     "tools/phase3/tests/test_conditional_recompute.py::RecomputeChannelSupportTests::test_covers_every_registered_effect",
     "tools/phase3/tests/test_conditional.py::RegistryTests::test_key_effects_present",
-    "archive://docs/reviews/unified-report-buff-restore-20261112.zh-CN.md"
+    "docs/reviews/unified-report-buff-restore-20261112.zh-CN.md"
   ],
   "interaction_requirements": [
     {
@@ -131,14 +141,15 @@
   "research_notes": {
     "checked_sources": [
       "tools/phase3/rules/conditional-effects-bh-stage1-v1.json#/effects/7",
-      "archive://reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/meteor.craterborn",
+      "reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/meteor.craterborn",
       "tools/phase3/tests/test_conditional_recompute.py",
-      "docs/mechanisms.md#35-机制条目总表"
+      "docs/mechanisms.md#3.5",
+      "docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md"
     ],
     "open_questions": [
       "重复施放 Meteor 是否刷新 Craterborn 持续时间未确认（catalog newStacksRefreshDuration=false 只说明新层不刷新）。",
       "Craterborn 火穿是否提高 Heat Wave 的点燃施加：理论不影响（Heat Wave 读未封顶火抗），未实测。",
-      "固定条件模式不模拟 Meteor 施放本身的操作成本/占用的施法时间。"
+      "固定条件模式仍不模拟 Meteor 操作成本；时间轴模式已计入当前构筑的动作时间。"
     ],
     "requery_when": [
       "游戏内验证刷新语义后",

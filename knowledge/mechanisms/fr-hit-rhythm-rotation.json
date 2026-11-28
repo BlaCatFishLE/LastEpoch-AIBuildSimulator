@@ -1,7 +1,7 @@
 {
   "schema": "le-knowledge-mechanism-v1",
   "mechanism_id": "fr-hit-rhythm-rotation",
-  "revision": 1,
+  "revision": 2,
   "title": {
     "zh": "Rhythm of Fire 循环平均（每 4 次施放 1 次消耗，周期平均 more）",
     "en": "Rhythm of Fire steady-rotation cycle average"
@@ -53,17 +53,17 @@
     },
     {
       "parameter": "node 3 stacks",
-      "source": "archive://examples/flame-reave/snapshot/input-snapshot.hit.json#/derived/node_effects(node_id=3)/effects",
+      "source": "examples/flame-reave/snapshot/input-snapshot.hit.json#/derived/node_effects(node_id=3)/effects",
       "note": "Stacks on use / consume 阈值/加成"
     },
     {
       "parameter": "rotation_more_factor",
-      "source": "archive://reports/flame-reave/save-build-fr-hit-stage16/result.json#/dps/rotation_more_factor",
+      "source": "reports/flame-reave/save-build-fr-hit-stage16/result.json#/dps/rotation_more_factor",
       "unit": "multiplier"
     },
     {
       "parameter": "consume state",
-      "source": "archive://examples/flame-reave/scenario/conditional-scenario.json#/dps/states；#/profiles/*/states",
+      "source": "examples/flame-reave/scenario/conditional-scenario.json#/dps/states；#/profiles/*/states",
       "note": "consume_rhythm_of_fire 作为单次口径开关"
     }
   ],
@@ -105,11 +105,16 @@
       "kind": "evidence_doc",
       "locator": "docs/evidence/flame-reave/FR-MECHANICS.zh-CN.md#4.5 Rhythm of Fire",
       "note": "研究阶段循环推导"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/timeline-flame-reave-20261125.zh-CN.md",
+      "note": "时间轴以释放事件逐次累积、消耗层数，并复用单次消耗增伤。稳态循环平均仍沿用原模型。"
     }
   ],
   "validation_refs": [
-    "le.ps1 reproduce --case archive://examples/flame-reave/case.legacy-hit.json",
-    "le.ps1 validate --case archive://examples/flame-reave/case.legacy-hit.json",
+    "le.ps1 reproduce --case examples/flame-reave/case.legacy-hit.json",
+    "le.ps1 validate --case examples/flame-reave/case.legacy-hit.json",
     "tools/phase3/tests/test_hit_report.py::HitResultStructureTests",
     "tools/phase3/tests/test_cli_hit.py::HitCommandDispatchTests",
     "tools/phase3/tests/test_hit_serve.py::HitServeRecomputeTests"
@@ -128,28 +133,28 @@
     {
       "with": "fr-hit-cooldown-icr",
       "requirement": "rotation 因子只乘伤害，不改变施放速率",
-      "evidence_locator": "archive://reports/flame-reave/save-build-fr-hit-stage16/result.json#/dps"
+      "evidence_locator": "reports/flame-reave/save-build-fr-hit-stage16/result.json#/dps"
     }
   ],
   "research_notes": {
     "checked_sources": [
       "tools/phase3/rules/ruleset-fr-hit-stage1-v2.json",
       "tools/phase3/rules/fr-hit-facts-v1.json",
-      "archive://examples/flame-reave/snapshot/input-snapshot.hit.json",
-      "archive://examples/flame-reave/scenario/conditional-scenario.json",
-      "archive://examples/flame-reave/inputs/calculation-input.affix-db.corrected.json",
-      "archive://examples/flame-reave/inputs/bd.json",
-      "archive://examples/flame-reave/expected/expected-summary.json",
-      "archive://reports/flame-reave/save-build-fr-hit-stage16/result.json",
-      "archive://reports/flame-reave/save-build-fr-hit-stage16/rule-ledger.json",
-      "archive://reports/flame-reave/save-build-fr-hit-stage16/buff-screening.json",
-      "archive://reports/flame-reave/save-build-fr-hit-stage16/README.zh-CN.md",
+      "examples/flame-reave/snapshot/input-snapshot.hit.json",
+      "examples/flame-reave/scenario/conditional-scenario.json",
+      "examples/flame-reave/inputs/calculation-input.affix-db.corrected.json",
+      "examples/flame-reave/inputs/bd.json",
+      "examples/flame-reave/expected/expected-summary.json",
+      "reports/flame-reave/save-build-fr-hit-stage16/result.json",
+      "reports/flame-reave/save-build-fr-hit-stage16/rule-ledger.json",
+      "reports/flame-reave/save-build-fr-hit-stage16/buff-screening.json",
+      "reports/flame-reave/save-build-fr-hit-stage16/README.zh-CN.md",
       "docs/evidence/flame-reave/FR-MECHANICS.zh-CN.md",
       "docs/evidence/flame-reave/BUFF-SENSITIVITY.zh-CN.md",
       "docs/fr-bh-convergence-handover.zh-CN.md",
       "docs/architecture.md",
       "docs/current-status.md",
-      "archive://docs/reviews/p0-baseline-2026-11-07.zh-CN.md"
+      "docs/reviews/p0-baseline-2026-11-07.zh-CN.md"
     ],
     "open_questions": [
       "OQ8：其它技能（Versatility）补层会改变消耗节律；当前只模拟纯 FR 循环",

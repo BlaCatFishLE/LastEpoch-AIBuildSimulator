@@ -178,7 +178,15 @@ def render(result, binding):
         val = (details.get('cast') or {}).get(key,(details.get('cooldown') or {}).get(key))
         if val is not None: timing.append((label,num(val)))
     if components and components[0].get('duration_s') is not None: timing.append(('本体持续（秒）',num(components[0]['duration_s'])))
-    timing += [('目标等级',num(target.get('monster_level'))),('目标抗性',num(target.get('resistance',0)*100)+'%'),('怪物减伤',num(target.get('monster_damage_reduction',0)*100)+'%')]
+    damage_reduction = target.get('monster_damage_reduction')
+    if damage_reduction is None:
+        applied_values = {component['target_side']['monster_damage_reduction'] for component in components
+                          if (component.get('target_side') or {}).get('monster_damage_reduction') is not None}
+        if len(applied_values) == 1:
+            damage_reduction = applied_values.pop()
+    timing += [('目标等级',num(target.get('monster_level'))),('目标抗性',num(target.get('resistance',0)*100)+'%')]
+    if damage_reduction is not None:
+        timing.append(('怪物减伤',num(damage_reduction*100)+'%'))
     overview += c.card(c.fact_list(timing),title='关键时间与目标')+'</div>'
     if single:
         parts=[('本体',single.get('body_total')),('持续施加效果',single.get('ignite_total'))]
@@ -295,6 +303,10 @@ def render(result, binding):
         summary+='<details><summary>全部条件状态</summary><table><tbody>'+scene_rows+'</tbody></table></details>'
         bodies['build']=c.card(summary,title='计算时的配置与条件')+'<div class="buff-grid">'+allocation_cards+'</div>'
         pages.append({'id':'build','label':'天赋与完整配置'})
+    if binding.get('timeline_url'):
+        url=c.esc(binding['timeline_url'])
+        bodies['timeline-mode']=c.note('自定义释放与 Buff 生效窗口。保存后可在 BD 编辑台查看时间轴总伤害和 DPS。')+'<a class="btn" href="'+url+'" target="_blank" rel="noopener">在独立窗口展开</a><iframe title="技能时间轴模式" loading="lazy" src="'+url+'" style="width:100%;height:1200px;border:0;border-radius:12px"></iframe>'
+        pages.append({'id':'timeline-mode','label':'时间轴模式'})
     assets=Path(__file__).with_name('assets')
     # 浏览器复用统一配置/重算协议；展示细节不参与计算。
     client_result=dict(result,controls=controls,report_details=dict(details,equipment=equipment))

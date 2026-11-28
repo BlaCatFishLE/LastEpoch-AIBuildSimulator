@@ -1,0 +1,30 @@
+{
+  "cast_starts_s": {
+    "main": [
+      0,
+      7.6
+    ],
+    "support": [
+      4
+    ]
+  },
+  "damage": [
+    [
+      0,
+      100
+    ],
+    [
+      7.6,
+      100
+    ]
+  ],
+  "observed_damage": 200,
+  "cooldown_checkpoints": [
+    {
+      "t": 4,
+      "skill_id": "main",
+      "progress": 0.4,
+      "remaining_s": 3.6
+    }
+  ]
+}

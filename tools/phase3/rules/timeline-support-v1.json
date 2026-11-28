@@ -1,0 +1,44 @@
+{
+  "schema": "le-timeline-support-v1",
+  "skills": [
+    {
+      "skill_id": "me27",
+      "consumes_next_cast": true,
+      "effects": [{"control":"craterborn_active","effect_id":"meteor.craterborn","required_node":"25","base_duration_s":6}]
+    },
+    {
+      "skill_id": "fw3d",
+      "instant": true,
+      "consumes_next_cast": true,
+      "active_duration":{"base_s":3,"node":"11","increased_per_point":0.12},
+      "effects": [{"control":"infusion_active","effect_id":"flame_ward.infusion","required_node":"2","base_duration_s":3,"duration_node":{"node":"11","increased_per_point":0.12}}]
+    },
+    {
+      "skill_id": "sb44eQ",
+      "instant": true,
+      "auto_on_ready_node": "17",
+      "active_duration":{"base_s":5,"node":"14","added_per_point":1},
+      "effects": [{"control":"enchant_weapon_active","effect_id":"enchant_weapon.active","base_duration_s":5,"duration_node":{"node":"14","added_per_point":1}}]
+    },
+    {
+      "skill_id": "fr4wl",
+      "prepared_wards": {"cooldown_s":12,"min_wall_age_s":0.2},
+      "consumes_next_cast": true,
+      "active_duration":{"base_s":6,"node":"15","increased_per_point":0.06},
+      "effects": [{"control":"chilled_touch_active","effect_id":"frost_wall.chilled_touch","required_node":"16","base_duration_s":6,"duration_node":{"node":"15","increased_per_point":0.06}}]
+    },
+    {"skill_id":"su5g3","timing_only":true},
+    {"skill_id":"f1b4d","timing_only":true}
+  ],
+  "assumptions": [
+    "Repeated auxiliary activation resets the linked effect, per user-confirmed timeline rule.",
+    "Flame Ward is instant; scheduled casts and Prepared Wards are modeled, Astonish is excluded, per user confirmation.",
+    "Frost Wall base lifetime 6 s and Enchant Weapon base active lifetime 5 s are user-supplied inputs.",
+    "No baseline shared cooldown is inferred from sharedCooldownAbilities. Prepared Wards consumes one available Flame Ward charge or skips, per user confirmation."
+  ],
+  "status":"assumed",
+  "evidence":[
+    {"locator":"docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md","kind":"document"},
+    {"locator":"data/releases/phase1-dataset-003/data.sqlite#skills, effects","kind":"dataset"}
+  ]
+}

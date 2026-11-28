@@ -1,0 +1,199 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "自动释放实验 · 连斩与增幅",
+  "settings": {
+    "stop_cast_s": 20,
+    "observe_until_s": 24,
+    "dps_window_s": 1,
+    "sample_step_s": 0.25
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "主技能 · 连斩",
+      "instant": false,
+      "base_action_s": 0.8,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "ignite",
+          "trigger": "hit"
+        }
+      ],
+      "damage": {
+        "kind": "hit",
+        "base": 110,
+        "offset_s": 0
+      },
+      "cooldown": {
+        "base_s": 0.6,
+        "start": "start"
+      }
+    },
+    "power": {
+      "name": "增幅术",
+      "instant": false,
+      "base_action_s": 0.5,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "empower",
+          "trigger": "activation"
+        }
+      ],
+      "cooldown": {
+        "base_s": 4,
+        "start": "start"
+      }
+    },
+    "haste": {
+      "name": "迅捷术",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "quickness",
+          "trigger": "activation"
+        }
+      ],
+      "cooldown": {
+        "base_s": 8,
+        "start": "start"
+      }
+    },
+    "burst": {
+      "name": "瞬发冲击",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [],
+      "damage": {
+        "kind": "hit",
+        "base": 230,
+        "offset_s": 0
+      },
+      "charges": {
+        "max": 2,
+        "initial": 2,
+        "recovery_s": 6,
+        "recovery_start": "start",
+        "recovery_mode": "sequential"
+      }
+    }
+  },
+  "effects": {
+    "empower": {
+      "name": "增幅",
+      "kind": "buff",
+      "owner_scope": "actor",
+      "duration_s": 5,
+      "instance_policy": "replace",
+      "refresh": "reset",
+      "modifiers": [
+        {
+          "stat": "damage_increased",
+          "op": "add",
+          "value": 0.6
+        }
+      ]
+    },
+    "quickness": {
+      "name": "迅捷",
+      "kind": "buff",
+      "owner_scope": "actor",
+      "duration_s": 4,
+      "instance_policy": "replace",
+      "refresh": "reset",
+      "modifiers": [
+        {
+          "stat": "cast_speed_multiplier",
+          "op": "add",
+          "value": 0.5
+        },
+        {
+          "stat": "cooldown_recovery",
+          "op": "add",
+          "value": 0.5
+        }
+      ]
+    },
+    "ignite": {
+      "name": "灼烧",
+      "kind": "periodic",
+      "owner_scope": "target",
+      "duration_s": 2.5,
+      "instance_policy": "stack",
+      "max_stacks": 6,
+      "expiry": "independent",
+      "at_cap": "ignore",
+      "ticks": [
+        {
+          "offset_s": 0.5,
+          "base": 10
+        },
+        {
+          "offset_s": 1,
+          "base": 10
+        },
+        {
+          "offset_s": 1.5,
+          "base": 10
+        },
+        {
+          "offset_s": 2,
+          "base": 10
+        }
+      ]
+    }
+  },
+  "tracks": [
+    {
+      "skill_id": "power",
+      "manual_times_s": [],
+      "auto": {
+        "mode": "maintain_buff",
+        "start_s": 0,
+        "end_s": 20,
+        "buff_id": "empower"
+      }
+    },
+    {
+      "skill_id": "haste",
+      "manual_times_s": [],
+      "auto": {
+        "mode": "interval",
+        "start_s": 0,
+        "end_s": 20,
+        "interval_s": 8
+      }
+    },
+    {
+      "skill_id": "main",
+      "manual_times_s": [],
+      "auto": {
+        "mode": "fastest",
+        "start_s": 0,
+        "end_s": 20
+      }
+    },
+    {
+      "skill_id": "burst",
+      "manual_times_s": [
+        6,
+        13
+      ]
+    }
+  ],
+  "output_skill_ids": [
+    "main",
+    "burst"
+  ]
+}

@@ -1085,6 +1085,11 @@ def _map_legacy_result_to_v6(
     }
     if legacy_result.get("frequency") is not None:
         result_payload["frequency"] = copy.deepcopy(legacy_result["frequency"])
+    if legacy_schema == "le-calculation-plan-v2" and 'action_interval_s' in legacy_result and 'cooldown_s' in legacy_result:
+        result_payload['report_details']['hit_timing'] = {
+            'action_s': legacy_result['action_interval_s'],
+            'cooldown_s': legacy_result['cooldown_s'],
+        }
     if legacy_result.get("actors"):
         result_payload["actors"] = copy.deepcopy(legacy_result["actors"])
     return result_payload
@@ -1971,6 +1976,18 @@ def _native_from_execution(plan: Mapping[str, Any], scenario: Mapping[str, Any] 
     generic = execution.get("execution_v1") or {}
     driver = str((generic.get("frequency") or {}).get("driver") or "") if generic else ""
     if driver == "steady_state":
+        # The editor supplies the standard level-based DR in its canonical target.
+        # Older hit controls derive this same value and do not declare an override.
+        declared_target = {c['key'] for c in generic.get('controls', []) if c.get('namespace') == 'target'}
+        if 'monster_damage_reduction' not in declared_target:
+            from .monster_dr import dr_for_level
+            for row in rows:
+                target = dict(row['scenario']['target'])
+                if 'monster_damage_reduction' in target:
+                    supplied = target.pop('monster_damage_reduction')
+                    if not math.isclose(supplied, dr_for_level(target['monster_level']), abs_tol=1e-12):
+                        raise PlanV4Error('当前命中执行器仅支持目标等级对应的怪物减伤')
+                    row['scenario'] = dict(row['scenario'], target=target)
         native = v4_execution.execute_hit_events(_fr_runtime_plan(plan, generic), {"evaluations": rows})
     elif driver in ("charge_dot_cycle", "charge_driver"):
         native = v4_execution.execute_charge_dot(_bh_runtime_plan(plan, generic), {"evaluations": rows})

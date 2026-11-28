@@ -1,0 +1,41 @@
+{
+  "cast_starts_s": {
+    "main": [
+      0,
+      2
+    ]
+  },
+  "damage": [
+    [
+      1,
+      100
+    ],
+    [
+      3,
+      100
+    ]
+  ],
+  "observed_damage": 200,
+  "stop_window_damage": 200,
+  "observed_average_dps": 66.66666666666667,
+  "curves": {
+    "sample_times_s": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cumulative_damage": [
+      0,
+      100,
+      100,
+      200
+    ],
+    "rolling_dps": [
+      0,
+      100,
+      0,
+      100
+    ]
+  }
+}

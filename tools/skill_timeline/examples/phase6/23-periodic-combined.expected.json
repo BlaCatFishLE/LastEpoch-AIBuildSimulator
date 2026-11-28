@@ -1,0 +1,77 @@
+{
+  "cast_starts_by_skill": {
+    "main": [
+      0,
+      2,
+      4
+    ],
+    "support": [
+      4
+    ]
+  },
+  "forced_starts_by_skill": {},
+  "skipped_interval_times_s": [],
+  "damage_by_time": [
+    [
+      1,
+      20
+    ],
+    [
+      2,
+      30
+    ],
+    [
+      3,
+      50
+    ],
+    [
+      4,
+      30
+    ],
+    [
+      5,
+      45
+    ],
+    [
+      6,
+      45
+    ],
+    [
+      7,
+      50
+    ],
+    [
+      8,
+      35
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      10,
+      5
+    ]
+  ],
+  "damage_by_effect": {
+    "field": 170,
+    "ignite": 150
+  },
+  "damage_by_skill": {
+    "main": 320,
+    "support": 0
+  },
+  "observed_damage": 320,
+  "stop_window_damage": 175,
+  "tail_damage": 145,
+  "rolling_dps_samples": [
+    [
+      6,
+      45
+    ],
+    [
+      10,
+      7.5
+    ]
+  ]
+}

@@ -7,11 +7,11 @@
 | 项 | 值 |
 |---|---|
 | index_format | `le-knowledge-index-v1` |
-| source_digest | `sha256:431b7fb3c7d213e397ffcece88554fd6910f4dda64889d092edb61d19ce6f490` |
+| source_digest | `sha256:dcade45888d3c585ac0748f0c1a603e4e8a1c4a57305fa408cd291489974865b` |
 | 生成命令 | `.\scripts\le.ps1 knowledge rebuild` |
-| 内容文件 | 131（mechanisms 128 / skills 3）+ schema 4 |
-| 条目 | mechanisms 128 / skill_templates 3 |
-| 索引明细 | selectors 406 / aliases 596 |
+| 内容文件 | 136（mechanisms 133 / skills 3）+ schema 4 |
+| 条目 | mechanisms 133 / skill_templates 3 |
+| 索引明细 | selectors 414 / aliases 631 |
 
 ## 机制条目（knowledge/mechanisms）
 
@@ -34,9 +34,9 @@
 | bh-cast-time | 施法时间（释放速度） | 2 | confirmed | validated | cast, frequency, loop | stat:cast_speed, ability:bh2 | ruleset_rule:rule-cast-time | knowledge/mechanisms/bh-cast-time.json |
 | bh-charge-schedule-multi-instance | Black Hole 充能调度（charges/recharge/CDR/ICR/flat）与多实例并发 | 2 | derived | reusable | frequency | ability:bh2, node:bh2:17, node:bh2:25, node:bh2:30 | ruleset_rule:plan-v3 schedule.charges/action_policies | knowledge/mechanisms/bh-charge-schedule-multi-instance.json |
 | bh-cond-apex-glyph-conversion | Apex of Thought · Glyph of Dominion 异常几率转换 | 2 | unresolved | draft | ignite_application, penetration, target_side | item:letools:uniqueList.uniques:316 | conditional_effect:equipment.apex_glyph_conversion | knowledge/mechanisms/bh-cond-apex-glyph-conversion.json |
-| bh-cond-chilled-touch | Chilled Touch（Frost Wall + 目标冰缓：+more 伤害） | 3 | assumed | validated | body_fire, body_cold, ignite | node:fr4wl:16 | conditional_effect:frost_wall.chilled_touch | knowledge/mechanisms/bh-cond-chilled-touch.json |
+| bh-cond-chilled-touch | Chilled Touch（Frost Wall + 目标冰缓：+more 伤害） | 4 | assumed | validated | body_fire, body_cold, ignite | node:fr4wl:16 | conditional_effect:frost_wall.chilled_touch | knowledge/mechanisms/bh-cond-chilled-touch.json |
 | bh-cond-conflagrate | Conflagrate（Enchant Weapon 激活：消费点燃并立即结算） | 2 | assumed | not_implemented | ignite, ignite_application | node:sb44eQ:10 | conditional_effect:enchant_weapon.conflagrate | knowledge/mechanisms/bh-cond-conflagrate.json |
-| bh-cond-craterborn | Craterborn（Meteor 后：火穿 + 施法速度） | 3 | confirmed | validated | body_fire, ignite, cast, cooldown +1 | node:me27:25 | conditional_effect:meteor.craterborn | knowledge/mechanisms/bh-cond-craterborn.json |
+| bh-cond-craterborn | Craterborn（Meteor 后：火穿 + 施法速度） | 4 | confirmed | validated | body_fire, ignite, cast, cooldown +1 | node:me27:25 | conditional_effect:meteor.craterborn | knowledge/mechanisms/bh-cond-craterborn.json |
 | bh-cond-crescendoing-rage | Crescendoing Rage（每第三次施放 +more） | 1 | assumed | draft | body, body_fire, body_cold, ignite +1 | item:equipment:ring2, item:letools:uniqueList.uniques:477, condition:player.crescendoing_rage_third_cast | conditional_effect:ring.crescendoing_rage | knowledge/mechanisms/bh-cond-crescendoing-rage.json |
 | bh-cond-eternal-flames-active | Eternal Flames 激活（节点效果翻倍） | 2 | confirmed | validated | ignite, duration | node:sb44eQ:9 | conditional_effect:enchant_weapon.eternal_flames.active | knowledge/mechanisms/bh-cond-eternal-flames-active.json |
 | bh-cond-eternal-flames-passive | Eternal Flames 被动（+Ignite 持续时间） | 2 | confirmed | validated | ignite, duration | node:sb44eQ:9 | conditional_effect:enchant_weapon.eternal_flames.passive | knowledge/mechanisms/bh-cond-eternal-flames-passive.json |
@@ -44,7 +44,7 @@
 | bh-cond-frozen-steel | Frozen Steel（目标冰缓/冻结时的条件增伤，4 点门槛） | 3 | unresolved | not_implemented | body_fire, body_cold | node:mg-1:36 | conditional_effect:passive.frozen_steel | knowledge/mechanisms/bh-cond-frozen-steel.json |
 | bh-cond-idol-altar-layout-cdr | Pyramidal Altar（布局条件 ICR） | 1 | unresolved | draft | frequency, cooldown, conditional | item:equipment:idol_altar, condition:player.idol_layout_condition_met | conditional_effect:idol_altar.layout_cdr | knowledge/mechanisms/bh-cond-idol-altar-layout-cdr.json |
 | bh-cond-idol-fire-doubling | Grand Arcane Omen Idol · 最大法力门槛火伤翻倍（idols.2 + idols.3，合并登记） | 1 | confirmed | validated | body_fire, ignite | idol:equipment:idols.2, idol:equipment:idols.3, condition:auto.max_mana_gte_300 | conditional_effect:idol.fire_damage_mana_threshold | knowledge/mechanisms/bh-cond-idol-fire-doubling.json |
-| bh-cond-infusion | Infusion（Flame Ward 生效期间 +increased 火伤） | 3 | confirmed | validated | body_fire, ignite | node:fw3d:2 | conditional_effect:flame_ward.infusion | knowledge/mechanisms/bh-cond-infusion.json |
+| bh-cond-infusion | Infusion（Flame Ward 生效期间 +increased 火伤） | 4 | confirmed | validated | body_fire, ignite | node:fw3d:2 | conditional_effect:flame_ward.infusion | knowledge/mechanisms/bh-cond-infusion.json |
 | bh-cond-preparation | Preparation（下一次元素法术 +increased 伤害） | 3 | assumed | draft | body_fire, body_cold | node:mg-1:4 | conditional_effect:passive.preparation | knowledge/mechanisms/bh-cond-preparation.json |
 | bh-cond-throne-of-ambition | Throne of Ambition（Boss/稀有命中叠层：每层 +more 火/冰） | 2 | confirmed | validated | body_fire, body_cold, ignite | item:letools:uniqueList.uniques:211 | conditional_effect:idol.throne_of_ambition | knowledge/mechanisms/bh-cond-throne-of-ambition.json |
 | bh-cooldown-cdr-icr | 冷却公式：CDR 乘算缩减 + ICR 独立分母 | 2 | confirmed | validated | frequency, cooldown, loop | node:bh2:17, stat:cooldown_reduction, stat:cooldown_recovery_speed | ruleset_rule:rule-cooldown-icr | knowledge/mechanisms/bh-cooldown-cdr-icr.json |
@@ -105,11 +105,11 @@
 | fr-hit-cooldown-icr | Flame Reave Reflash 冷却与 ICR、cooldown_limited 主口径 | 2 | assumed | validated | frequency | ability:fr11mv, node:fr11mv:16, stat:cooldown_recovery_speed | ruleset_rule:R13 | knowledge/mechanisms/fr-hit-cooldown-icr.json |
 | fr-hit-critical-expected | Flame Reave 暴击率/暴伤与 avg crit 期望 | 2 | derived | validated | hit | ability:fr11mv, node:fr11mv:20, node:fr11mv:24, stat:crit_chance, stat:crit_multiplier, condition:ignited | ruleset_rule:R25 | knowledge/mechanisms/fr-hit-critical-expected.json |
 | fr-hit-dual-wield-added | 双持武器 added damage 求和与武器 attackRate 不参与 | 2 | confirmed | validated | hit | ability:fr11mv, item:equipment:weapon1, item:equipment:weapon2 | ruleset_rule:R2 | knowledge/mechanisms/fr-hit-dual-wield-added.json |
-| fr-hit-events-weights | Flame Reave 每次施放命中次数与伤害权重（4 击） | 2 | confirmed | validated | hit, frequency | ability:fr11mv, node:fr11mv:16, node:fr11mv:18 | ruleset_rule:R1 | knowledge/mechanisms/fr-hit-events-weights.json |
+| fr-hit-events-weights | Flame Reave 每次施放命中次数与伤害权重（4 击） | 3 | confirmed | validated | hit, frequency | ability:fr11mv, node:fr11mv:16, node:fr11mv:18 | ruleset_rule:R1 | knowledge/mechanisms/fr-hit-events-weights.json |
 | fr-hit-increased-pools | Flame Reave increased 加算池（damage / attack speed / 属性缩放） | 2 | derived | validated | hit, frequency | ability:fr11mv, stat:damage, stat:attack_speed, stat:intelligence, stat:dexterity | ruleset_rule:R9 | knowledge/mechanisms/fr-hit-increased-pools.json |
 | fr-hit-more-groups | Flame Reave more 乘区分组与组间相乘 | 2 | derived | validated | hit | ability:fr11mv, stat:damage | ruleset_rule:R19 | knowledge/mechanisms/fr-hit-more-groups.json |
 | fr-hit-offhand-exalted | Whetstone Gavel 副手 Exalted：副手全部 stats +97% effectiveness | 2 | confirmed | validated | hit | item:letools:uniqueList.uniques:438 | ruleset_effect:offhand_exalted_effect | knowledge/mechanisms/fr-hit-offhand-exalted.json |
-| fr-hit-rhythm-rotation | Rhythm of Fire 循环平均（每 4 次施放 1 次消耗，周期平均 more） | 1 | assumed | validated | frequency, hit | ability:fr11mv, node:fr11mv:3, node:fr11mv:4 | ruleset_rule:R18 | knowledge/mechanisms/fr-hit-rhythm-rotation.json |
+| fr-hit-rhythm-rotation | Rhythm of Fire 循环平均（每 4 次施放 1 次消耗，周期平均 more） | 2 | assumed | validated | frequency, hit | ability:fr11mv, node:fr11mv:3, node:fr11mv:4 | ruleset_rule:R18 | knowledge/mechanisms/fr-hit-rhythm-rotation.json |
 | fr-hit-single-hit-chain | Flame Reave 单次命中乘区链（Fire 单组件） | 2 | derived | validated | hit | ability:fr11mv, node:fr11mv:2, node:fr11mv:3, node:fr11mv:6, node:fr11mv:9, node:fr11mv:12 +6 | ruleset_rule:R4 | knowledge/mechanisms/fr-hit-single-hit-chain.json |
 | fr-hit-tag-matching | Flame Reave 伤害标签匹配与组件标签闭包 | 2 | derived | validated | hit | ability:fr11mv, stat:damage, stat:added_damage, stat:attack_speed, stat:crit_chance, stat:crit_multiplier +1 | ruleset_rule:R9 | knowledge/mechanisms/fr-hit-tag-matching.json |
 | fr-hit-target-side | Flame Reave 目标侧结算（穿透 / 火抗 / 怪物 DR） | 2 | assumed | validated | hit, target_side | ability:fr11mv, stat:penetration, condition:boss_or_rare | ruleset_rule:R12 | knowledge/mechanisms/fr-hit-target-side.json |
@@ -141,9 +141,14 @@
 | skill-hellish-chasm-next-fire | Hellish Chasm 后续火焰技能增伤 | 1 | assumed | reusable | hit, dot | node:v01cv:3 | ruleset_effect:skill-hellish-chasm-next-fire | knowledge/mechanisms/skill-hellish-chasm-next-fire.json |
 | skill-level-scope-and-point-budget | 技能等级作用域与编辑器点数预算 | 1 | derived | reusable | configuration | stat:letools:coreDB.propertyList:88, node:bh2:4, node:bh2:9 | dataset_entity:stat:letools:coreDB.propertyList:88 | knowledge/mechanisms/skill-level-scope-and-point-budget.json |
 | skill-nether-coating | Nether Coating 攻速与致盲增伤 | 1 | derived | reusable | hit, dot, frequency | node:ab0lh:14 | ruleset_effect:skill-nether-coating | knowledge/mechanisms/skill-nether-coating.json |
+| skill-timing-base-action | 全技能基础动作率与动作时间口径（资料层） | 3 | derived | draft | cast, frequency, action | mechanism:skill-timing-base-action | dataset_entity:skills.extensions.as / speedMultiplier | knowledge/mechanisms/skill-timing-base-action.json |
+| skill-timing-cooldown-charges | 全技能冷却与充能时序口径（资料层） | 1 | derived | validated | cooldown, frequency, resource | mechanism:skill-timing-cooldown-charges | dataset_entity:skills.extensions.maxCharges / chargesGainedPerSecond | knowledge/mechanisms/skill-timing-cooldown-charges.json |
+| skill-timing-effect-lifecycle | 全技能效果生命周期资料口径（Buff/异常/召唤/子效果） | 1 | assumed | draft | buff, dot, tick, minion +1 | mechanism:skill-timing-effect-lifecycle | dataset_entity:buffs / ailments / minions / skill_components | knowledge/mechanisms/skill-timing-effect-lifecycle.json |
+| skill-timing-node-modifiers | 技能树/被动节点的时序修正资料口径 | 1 | derived | not_implemented | cast, cooldown, frequency, buff | mechanism:skill-timing-node-modifiers | dataset_entity:effects (owner=node) + timing-property-map | knowledge/mechanisms/skill-timing-node-modifiers.json |
 | skill-void-supremacy | Void Supremacy 对减速目标增伤 | 1 | assumed | reusable | hit, dot | node:ab0lh:19 | ruleset_effect:skill-void-supremacy | knowledge/mechanisms/skill-void-supremacy.json |
 | skill-vorpal-force | Vorpal Force 的 Bleed 层数增伤及上限 | 1 | derived | reusable | hit | node:v01cv:29 | ruleset_effect:skill-vorpal-force | knowledge/mechanisms/skill-vorpal-force.json |
 | target-critical-vulnerability | Critical Vulnerability 目标被暴击率 | 1 | assumed | reusable | hit | node:v01cv:11, mechanism:letools:LEAbilities.ailmentList:85, mechanism:85 | ruleset_effect:target-critical-vulnerability | knowledge/mechanisms/target-critical-vulnerability.json |
+| timeline-auxiliary-lifecycle | BH 时间轴辅助技能动作、资源与 Buff 生命周期 | 1 | assumed | validated | cast, cooldown, buff, frequency | ability:me27, ability:fw3d, ability:sb44eQ, ability:fr4wl | ruleset_rule:le-timeline-support-v1 | knowledge/mechanisms/timeline-auxiliary-lifecycle.json |
 | urzil-pride-all-attributes-corrupted-condition | Urzil's Pride：≥7 件 corrupted 非神像装备时 +8 All Attributes | 1 | confirmed | reusable | hit, frequency | item:letools:uniqueList.uniques:10, mechanism:urzil-pride-all-attributes-corrupted-condition | ruleset_rule:knowledge/definitions/ballista-armed-construction-v4.json#definition.rules.equipment_condition_effects | knowledge/mechanisms/urzil-pride-all-attributes-corrupted-condition.json |
 
 ## 技能模板（knowledge/skills）
@@ -257,6 +262,11 @@
 | minion-owner-stat-isolation | confirmed | 1 |
 | mourningfrost-cold-per-dexterity | confirmed | 2 |
 | phantom-grip-crit-chance-per-dexterity | confirmed | 1 |
+| skill-timing-base-action | derived | 4 |
+| skill-timing-cooldown-charges | derived | 3 |
+| skill-timing-effect-lifecycle | assumed | 4 |
+| skill-timing-node-modifiers | derived | 3 |
+| timeline-auxiliary-lifecycle | assumed | 2 |
 | urzil-pride-all-attributes-corrupted-condition | confirmed | 1 |
 | bh-black-hole |  | 12 |
 | fr-flame-reave |  | 16 |

@@ -1,0 +1,45 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "02-manual-conflict",
+  "settings": {
+    "stop_cast_s": 1,
+    "observe_until_s": 3,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "合成验算技能",
+      "instant": false,
+      "base_action_s": 2,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      },
+      "cooldown": {
+        "base_s": 5,
+        "start": "start"
+      }
+    }
+  },
+  "effects": {},
+  "tracks": [
+    {
+      "skill_id": "main",
+      "manual_times_s": [
+        0,
+        0.5
+      ]
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

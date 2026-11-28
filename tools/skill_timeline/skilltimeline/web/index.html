@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkillTimeline · 时序实验室</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header class="topbar"><div class="brand"><span class="brand-icon">▥</span><strong>SkillTimeline</strong><span class="divider"></span><span>时序实验室</span></div><div class="top-actions"><span class="local-dot">本地运行</span><button id="run" class="primary">▶ 运行模拟</button></div></header>
+<main>
+<div class="intro"><div><div class="eyebrow">COMBAT TIMELINE / 05</div><h1>安排释放，观察每一秒。</h1><p>拖动手动释放点，缩放时间范围，比较伤害变化。</p></div><div class="preset"><label for="example">测试场景</label><select id="example" aria-label="测试场景"></select></div></div>
+<div id="notice" class="notice" role="status">正在载入实验场景…</div>
+<nav class="mobile-tabs" aria-label="工作区视图"><button id="show-results" class="active">时间轴与曲线</button><button id="show-editor">设置与规则</button></nav>
+<div class="workspace">
+<aside class="editor">
+<section class="panel"><div class="panel-head"><h2>模拟设置</h2><span class="tag">秒</span></div><div class="settings-grid"><label>停止施法<input id="stop" type="number" min="0" step="0.5"></label><label>观察结束<input id="observe" type="number" min="0" step="0.5"></label><label>DPS 窗口<select id="window"><option value="0.5">最近 0.5 秒</option><option value="1">最近 1 秒</option><option value="2">最近 2 秒</option><option value="5">最近 5 秒</option></select></label></div><div class="output-label">计入伤害的技能</div><div id="outputs" class="check-row"></div></section>
+<section class="panel"><div class="panel-head"><h2>释放规则</h2><span class="tag">从上到下优先</span></div><p class="panel-note">手动始终优先。时间点用逗号分隔。</p><div id="tracks"></div><div class="add-row"><select id="new-skill" aria-label="添加技能"></select><button id="add-track">＋ 添加轨道</button></div></section>
+<section class="panel"><div class="panel-head"><h2>技能与状态参数</h2><span class="tag">展开编辑</span></div><div id="parameters"></div></section>
+<section class="panel storage"><div class="panel-head"><h2>配置与数据</h2></div><div class="button-grid"><button id="save-local">保存到浏览器</button><button id="restore-local">恢复保存</button><button id="export-config">导出配置</button><button id="import-config">载入配置</button></div><input id="file-input" type="file" accept=".json,application/json" hidden><details id="advanced"><summary>完整参数 / JSON</summary><p class="panel-note">修改后先应用 JSON。无效配置不会覆盖当前设置。</p><textarea id="json-editor" aria-label="完整配置 JSON" spellcheck="false"></textarea><div class="button-grid"><button id="sync-json">读取当前表单</button><button id="apply-json">应用 JSON</button></div></details></section>
+</aside>
+<div class="results">
+<div class="metrics"><article><span>累计总伤害</span><strong id="total">—</strong><small id="observe-label">观察区间</small></article><article><span>平均 DPS</span><strong id="average">—</strong><small>按观察区间统计</small></article><article><span>释放次数</span><strong id="cast-count">—</strong><small id="cast-modes">手动 / 自动</small></article><article><span>跳过 / 冲突</span><strong id="issues">—</strong><small>自动跳过 / 手动强放</small></article></div>
+<section id="skill-breakdown" class="panel" hidden></section>
+<div id="modeling-notes" class="panel-note" hidden></div>
+<section class="panel view-controls"><div class="panel-head"><h2>显示范围</h2><span class="tag">只改变视图，不改变统计</span></div><div class="range-row"><label>从<input id="view-start" type="number" min="0" step="0.1" aria-label="显示开始时间" value="0"></label><label>到<input id="view-end" type="number" min="0" step="0.1" aria-label="显示结束时间" value="24"></label><button id="apply-range">应用范围</button><button id="zoom-in" aria-label="放大时间轴">＋</button><button id="zoom-out" aria-label="缩小时间轴">−</button><button id="reset-range">显示全程</button></div><div class="pan-row"><button id="pan-left" aria-label="向前平移">←</button><input id="pan" type="range" min="0" max="0" value="0" step="0.01" aria-label="平移显示范围"><button id="pan-right" aria-label="向后平移">→</button><span id="range-label">全程</span></div></section>
+<section class="panel visual-panel"><div class="panel-head"><div><h2>技能释放时间轴</h2><p class="panel-note">拖动手动点自动重算；自动点可先转换为手动。双击空白添加。</p></div><div class="legend"><span><i class="manual"></i>手动</span><span><i class="auto"></i>自动</span><span><i class="conflict"></i>冲突</span></div></div><div class="timeline-options"><label>拖动步长<select id="snap" aria-label="拖动时间步长"><option value="0.1">0.1 秒</option><option value="0.01">0.01 秒</option><option value="0.001">0.001 秒</option></select></label><span id="drag-hint">精确时间也可在释放详情中输入</span></div><div id="timeline" class="plot"></div><div class="scrubber"><input id="scrub" type="range" min="0" max="20" step="0.01" value="0" aria-label="查看时刻"><output id="hover-readout">移动到图中查看某一时刻</output></div></section>
+<section class="panel visual-panel"><div class="panel-head"><h2>Buff 与持续效果</h2><span id="coverage-note" class="tag">覆盖区间</span></div><div id="coverage" class="plot"></div></section>
+<section class="panel visual-panel"><div class="panel-head"><h2>DPS 随时间变化</h2><span id="dps-note" class="tag">最近 1 秒</span></div><div id="dps-chart" class="plot"></div></section>
+<section class="panel visual-panel"><div class="panel-head"><h2>累计伤害</h2><span class="tag">仅计入已发生伤害</span></div><div id="total-chart" class="plot"></div></section>
+<div class="detail-grid"><section class="panel"><div class="panel-head"><h2>释放详情</h2><button id="export-result" disabled>导出结果</button></div><div id="cast-detail" class="detail-empty">点击时间轴中的释放点，查看生效时刻与伤害贡献。</div></section><section class="panel"><div class="panel-head"><h2>跳过与冲突记录</h2><span id="issue-count" class="tag">0 条</span></div><div id="issue-list" class="issue-list"><p class="panel-note">暂无记录</p></div></section></div>
+<footer>SkillTimeline · 独立机制测试 · 配置和计算均在本机运行</footer>
+</div></div></main><script type="module" src="/app.js"></script>
+</body></html>

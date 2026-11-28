@@ -1,0 +1,119 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "13-dot-independent-snapshot",
+  "settings": {
+    "stop_cast_s": 4,
+    "observe_until_s": 10,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {},
+    "buffs": [
+      {
+        "effect_id": "power",
+        "remaining_s": 1,
+        "stacks": 1
+      }
+    ]
+  },
+  "skills": {
+    "main": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "field",
+          "trigger": "activation"
+        }
+      ]
+    },
+    "support": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "power",
+          "trigger": "activation"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "field": {
+      "name": "合成持续实例",
+      "kind": "periodic",
+      "duration_s": 4,
+      "owner_scope": "target",
+      "instance_policy": "replace",
+      "ticks": [
+        {
+          "offset_s": 0,
+          "base": 10
+        },
+        {
+          "offset_s": 2,
+          "base": 10
+        }
+      ],
+      "on_hit_applications": [
+        {
+          "effect_id": "ignite"
+        }
+      ]
+    },
+    "power": {
+      "name": "验算Buff",
+      "kind": "buff",
+      "owner_scope": "actor",
+      "duration_s": 10,
+      "instance_policy": "replace",
+      "refresh": "reset",
+      "modifiers": [
+        {
+          "stat": "damage_increased",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    "ignite": {
+      "name": "合成持续实例",
+      "kind": "periodic",
+      "duration_s": 3,
+      "owner_scope": "target",
+      "instance_policy": "coexist",
+      "ticks": [
+        {
+          "offset_s": 1,
+          "base": 5
+        },
+        {
+          "offset_s": 2,
+          "base": 5
+        }
+      ]
+    }
+  },
+  "tracks": [
+    {
+      "skill_id": "main",
+      "manual_times_s": [
+        0
+      ]
+    },
+    {
+      "skill_id": "support",
+      "manual_times_s": []
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

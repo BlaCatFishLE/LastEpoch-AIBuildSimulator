@@ -2,7 +2,15 @@
 
 本文件是 AI agent / 维护者在本仓库工作的入口。项目由 AI 协作开发，结果按 **AS IS** 提供；不要把它当作游戏官方数据。先读本文件，需要字段或实现细节时再按“契约导航”查 [docs/](docs/README.md)，不要先读历史产物。
 
-## 本机 BD 编辑器（v0.4.2 新增）
+## 先跑通一个构筑
+
+源码使用 Python 3.12+。先按 [README](README.md#获取代码与-dataset) 恢复匹配数据库。已有 BuildSpec 或编辑器导出 JSON 时，可直接导入编辑器；原始存档走下方正式导入入口。
+
+启动编辑器 → 导入或新建 BD → 在「条件与 Buff」应用主技能和目标 → 「计算当前配置」→ 「查看完整计算详情」。黑洞 `bh2` 与 Flame Reave `fr11mv` 的已建模变体可进入「时间轴模式」。添加本职业轨道，设置手动点、自动规则与 Buff 窗口，运行并保存到 BD。普通 DPS 和时序摘要分别显示。
+
+`tools/bd_editor/` 负责导入后的编辑和编排，`tools/phase3/src/le_calc/` 负责统一伤害求值与报告，`tools/skill_timeline/` 负责释放调度、生命周期和曲线，`knowledge/` 与 `tools/phase3/rules/` 提供机制和规则。完整操作、交付步骤和可复制的指令见 [上手指南](docs/agent-quickstart.zh-CN.md)。
+
+## 本机 BD 编辑器
 
 - 启动：`\scripts\le.ps1 editor --port 8766`，浏览器打开 `http://127.0.0.1:8766/`。
 - 用途：导入 BuildSpec / 编辑器导出 JSON，复制方案并调整装备、词缀、完整被动、当前职业专精、神像和祝福；在“条件与 Buff”应用主技能与场景后点“计算当前配置”。

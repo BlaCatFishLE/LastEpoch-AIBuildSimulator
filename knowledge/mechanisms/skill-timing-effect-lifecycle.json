@@ -1,0 +1,143 @@
+{
+  "schema": "le-knowledge-mechanism-v1",
+  "mechanism_id": "skill-timing-effect-lifecycle",
+  "revision": 1,
+  "title": {
+    "zh": "全技能效果生命周期资料口径（Buff/异常/召唤/子效果）",
+    "en": "Effect lifecycle data layer (skill timing)"
+  },
+  "aliases": [
+    "buff lifecycle",
+    "ailment duration",
+    "effect lifecycle",
+    "持续时间",
+    "叠层",
+    "刷新",
+    "DestroyAfterDuration",
+    "damageInterval"
+  ],
+  "selectors": [
+    {
+      "kind": "mechanism",
+      "namespace": "mechanism",
+      "ids": [
+        "skill-timing-effect-lifecycle"
+      ]
+    }
+  ],
+  "applicability": {
+    "components": [
+      "buff",
+      "dot",
+      "tick",
+      "minion",
+      "frequency"
+    ],
+    "notes": "覆盖 buffs 264 / ailments 148 / minions 96，以及带时间字段的技能组件（DestroyAfterDuration、CastAfterDuration、RepeatedlyDamageEnemiesWithinRadius 等）。一个独立生命周期一条，UI 显示值不当作实际叠层/刷新规则。",
+    "tags": []
+  },
+  "rule_ref": {
+    "kind": "dataset_entity",
+    "ref": "buffs / ailments / minions / skill_components",
+    "path": "data/releases/phase1-dataset-003/data.sqlite",
+    "locator": "buffs[]; ailments[]; minions[]; skill_components[]"
+  },
+  "parameter_bindings": [
+    {
+      "parameter": "buff.duration",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/effects/buffs[].duration",
+      "unit": "milliseconds",
+      "note": "264 条中 12 条有值、80 条明确无固定时长、172 条未决（Q-07）。"
+    },
+    {
+      "parameter": "ailment.duration",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/effects/ailments[].duration",
+      "unit": "milliseconds",
+      "note": "148/148 有值；stack_rule 覆盖 109 条。"
+    },
+    {
+      "parameter": "component.timing",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/effects/skill_components[].timing",
+      "unit": "seconds",
+      "note": "组件 config 的 duration/delay/interval 字段按字段名推导（derived）；逐跳边界 unresolved。"
+    },
+    {
+      "parameter": "refresh_rule",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/product_rules[PR-06]",
+      "unit": "none",
+      "note": "多次持续效果默认替换，Ignite 独立施加/叠层为例外；产品规则不是游戏实测。"
+    }
+  ],
+  "handler_ref": {
+    "module": "tools.bd_editor.timeline_support",
+    "symbol": "resolve_supports",
+    "note": "辅助技能效果绑定（duration_defaults/duration_node/effects）与时间轴动态 Buff 窗口；统一求值仍走 plan-v4 执行链。"
+  },
+  "aggregation": {
+    "operation": "none",
+    "stacking_policy": "unknown",
+    "order_policy": "同刻先结算命中、再 Buff 到期、最后刷新（产品规则 PR-05）；多实例默认替换（PR-06）。"
+  },
+  "evidence_state": "assumed",
+  "implementation_state": "draft",
+  "evidence_refs": [
+    {
+      "kind": "dataset",
+      "locator": "data/releases/phase1-dataset-003/data.sqlite#buffs,ailments,minions,skill_components",
+      "note": "生命周期字段、UI flags、组件 config 原始数据。"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md",
+      "note": "用户确认的辅助技能时长/刷新约定（Frost Wall 6 s、Enchant Weapon 5 s、重置语义）。"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/skill-timing/timing-mechanics-public-20261115.zh-CN.md#31",
+      "note": "官方确认的部分时长与逐跳间隔（BH 2.75 s/0.3 s、FW 3 s、EW 5 s、Frost Wall 6 s/0.25 s）。"
+    },
+    {
+      "kind": "user_rule",
+      "locator": "tools/phase3/rules/skill-timing-v1.json#/product_rules",
+      "note": "PR-05/PR-06/PR-07/PR-08：快照、替换例外、自动续 Buff、辅助技能时长。"
+    }
+  ],
+  "validation_refs": [
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/derivations.json#/derivations/buff_continuation",
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/derivations.json#/derivations/conditional_negative",
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/validation-report.json"
+  ],
+  "interaction_requirements": [
+    {
+      "with": "timeline-auxiliary-lifecycle",
+      "requirement": "辅助技能关联 Buff 的时长/刷新以产品规则为准；本条提供全技能目录层生命周期资料，不覆盖既有 4 技能绑定规则。",
+      "evidence_locator": "tools/phase3/rules/timeline-support-v1.json"
+    }
+  ],
+  "research_notes": {
+    "checked_sources": [
+      "docs/tasks/all-skills-timing-execution-20261115.zh-CN.md",
+      "docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md",
+      "docs/evidence/skill-timing/timing-mechanics-public-20261115.zh-CN.md"
+    ],
+    "open_questions": [
+      "Q-07：172 条 Buff 无时长且未标 noFixedDuration。",
+      "Q-08：刷新/消耗/多来源共存规则未逐效果确认。",
+      "Q-10：召唤物实体无技能引用，召唤物动作/生命周期未绑定。",
+      "Q-14：DoT 逐跳时刻与属性快照事件未逐效果确认。"
+    ],
+    "requery_when": [
+      "用户答复 Buff 刷新语义后",
+      "召唤物/装备触发技能接入时"
+    ]
+  },
+  "compatibility_baseline": {
+    "baseline_id": "phase1-dataset-003 / timeline-support-v1 / skill-timing-v1",
+    "game_version": "1.5.2 数据 + 用户确认规则 + 官方 support 页",
+    "note": "证据状态 derived/assumed 混合；产品规则部分不冒充游戏实测。"
+  },
+  "case_scope": [
+    "black-hole"
+  ],
+  "reuse_mode": "shared"
+}

@@ -1,0 +1,10 @@
+{
+  "cast_starts_s": [
+    1.5,
+    2
+  ],
+  "forced_starts_s": [
+    2
+  ],
+  "observed_damage": 200
+}

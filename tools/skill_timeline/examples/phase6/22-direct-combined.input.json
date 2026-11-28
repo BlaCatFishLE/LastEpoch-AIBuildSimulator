@@ -1,0 +1,156 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "22 · 综合验收：命中、动态冷却与充能",
+  "settings": {
+    "stop_cast_s": 9.5,
+    "observe_until_s": 11,
+    "dps_window_s": 2,
+    "sample_step_s": 0.5
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "power": {
+      "name": "增幅术",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "power",
+          "trigger": "activation"
+        }
+      ]
+    },
+    "haste": {
+      "name": "迅捷术",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "haste",
+          "trigger": "activation"
+        }
+      ]
+    },
+    "main": {
+      "name": "主技能 · 重击",
+      "instant": false,
+      "base_action_s": 1,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [],
+      "cooldown": {
+        "base_s": 4,
+        "start": "start"
+      },
+      "damage": {
+        "kind": "hit",
+        "base": 100,
+        "offset_s": 0
+      }
+    },
+    "burst": {
+      "name": "瞬发冲击",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [],
+      "charges": {
+        "max": 1,
+        "initial": 1,
+        "recovery_s": 3,
+        "recovery_start": "start",
+        "recovery_mode": "sequential"
+      },
+      "damage": {
+        "kind": "hit",
+        "base": 50,
+        "offset_s": 0
+      }
+    }
+  },
+  "effects": {
+    "power": {
+      "name": "合成验算 Buff",
+      "kind": "buff",
+      "owner_scope": "actor",
+      "duration_s": 3,
+      "instance_policy": "replace",
+      "refresh": "reset",
+      "modifiers": [
+        {
+          "stat": "damage_increased",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    "haste": {
+      "name": "合成验算 Buff",
+      "kind": "buff",
+      "owner_scope": "actor",
+      "duration_s": 2,
+      "instance_policy": "replace",
+      "refresh": "reset",
+      "modifiers": [
+        {
+          "stat": "cast_speed_multiplier",
+          "op": "add",
+          "value": 1
+        },
+        {
+          "stat": "cooldown_recovery",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    }
+  },
+  "tracks": [
+    {
+      "skill_id": "power",
+      "manual_times_s": [],
+      "auto": {
+        "mode": "maintain_buff",
+        "buff_id": "power",
+        "start_s": 0
+      }
+    },
+    {
+      "skill_id": "haste",
+      "manual_times_s": [
+        2
+      ]
+    },
+    {
+      "skill_id": "main",
+      "manual_times_s": [
+        2.5
+      ],
+      "auto": {
+        "mode": "fastest",
+        "start_s": 0
+      }
+    },
+    {
+      "skill_id": "burst",
+      "manual_times_s": [],
+      "auto": {
+        "mode": "interval",
+        "interval_s": 2,
+        "start_s": 0
+      }
+    }
+  ],
+  "output_skill_ids": [
+    "main",
+    "burst"
+  ]
+}

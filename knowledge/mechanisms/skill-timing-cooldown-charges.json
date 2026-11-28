@@ -1,0 +1,133 @@
+{
+  "schema": "le-knowledge-mechanism-v1",
+  "mechanism_id": "skill-timing-cooldown-charges",
+  "revision": 1,
+  "title": {
+    "zh": "全技能冷却与充能时序口径（资料层）",
+    "en": "Cooldown and charge timing (skill timing, data layer)"
+  },
+  "aliases": [
+    "cooldown",
+    "charges",
+    "chargesGainedPerSecond",
+    "冷却",
+    "充能",
+    "implied_recovery_s",
+    "ICR"
+  ],
+  "selectors": [
+    {
+      "kind": "mechanism",
+      "namespace": "mechanism",
+      "ids": [
+        "skill-timing-cooldown-charges"
+      ]
+    }
+  ],
+  "applicability": {
+    "components": [
+      "cooldown",
+      "frequency",
+      "resource"
+    ],
+    "notes": "适用于全部玩家技能：maxCharges>0 时冷却 = 1/chargesGainedPerSecond；maxCharges=0 且速率为 0 才是无冷却候选。技能树/装备的 ICR 与 flat CD 修正按作用域进入公式。",
+    "tags": []
+  },
+  "rule_ref": {
+    "kind": "dataset_entity",
+    "ref": "skills.extensions.maxCharges / chargesGainedPerSecond",
+    "path": "data/releases/phase1-dataset-003/data.sqlite",
+    "locator": "skills[].extensions"
+  },
+  "parameter_bindings": [
+    {
+      "parameter": "max_charges",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/skills[].charges.max_charges",
+      "unit": "charges",
+      "note": "可储存施放层数；1=普通单层冷却，节点可 +1，0=无冷却候选。182 玩家技能中 88 条有正充能（9 条 maxCharges=2），94 条 0/0 标 unknown（不得填 0）。"
+    },
+    {
+      "parameter": "regen_per_s",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/skills[].charges.regen_per_s",
+      "unit": "charges/second",
+      "note": "单层恢复速率；冷却 = 1/该值（外部 29/29 相符）。"
+    },
+    {
+      "parameter": "icr / flat_cd",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/modifiers[]",
+      "unit": "percent / seconds",
+      "per_point": true,
+      "note": "timing_category=cooldown；节点已投点数缩放；increased cooldown recovery speed 进 ICR 池，Cooldown (seconds) 为 flat。"
+    }
+  ],
+  "handler_ref": {
+    "module": "le_calc.cooldown",
+    "symbol": "compute_cooldown",
+    "note": "有效冷却 = (base+Σflat)/(1+ICR)；与 timeline_support.py 的 recharge = 1/regen + flat_cd 同源。"
+  },
+  "aggregation": {
+    "operation": "frequency",
+    "stacking_policy": "none",
+    "order_policy": "base_recovery = 1/regen；有效冷却 = (base_recovery + Σflat_adjustment)/(1+ΣICR)；CDR 为独立乘算 (1−CDR)（仅本地证据）。"
+  },
+  "evidence_state": "derived",
+  "implementation_state": "validated",
+  "evidence_refs": [
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/skill-timing/timing-mechanics-public-20261115.zh-CN.md#2",
+      "note": "官方 Cooldown 与 1/chargesGainedPerSecond 29/29 相符；ICR 有官方指南 Evade 可算例。"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/skill-timing/timing-mechanics-public-20261115.json#/general_facts",
+      "note": "G09/G13 与各技能冷却事实。"
+    },
+    {
+      "kind": "document",
+      "locator": "knowledge/mechanisms/bh-cooldown-charges.json",
+      "note": "BH 单案例已有机制条目：充能/恢复速率/节点增充；本条把它推广为全技能资料口径。"
+    },
+    {
+      "kind": "user_rule",
+      "locator": "tools/phase3/rules/timeline-support-v1.json#/assumptions",
+      "note": "强制释放正常触发 CD、充能最低 0、已开始恢复进度继续（PR-01）。"
+    }
+  ],
+  "validation_refs": [
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/derivations.json#/derivations/resource_recovery",
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/validation-report.json"
+  ],
+  "interaction_requirements": [
+    {
+      "with": "bh-cooldown-cdr-icr",
+      "requirement": "ICR 池与 CDR 乘算属于同一冷却链的两部分，不能重复计入；BH 已确认的 CDR/ICR 口径对本条通用化仍需逐技能验证。",
+      "evidence_locator": "tools/phase3/src/le_calc/cooldown.py"
+    }
+  ],
+  "research_notes": {
+    "checked_sources": [
+      "docs/evidence/skill-timing/timing-mechanics-public-20261115.zh-CN.md",
+      "tools/phase3/src/le_calc/cooldown.py",
+      "knowledge/mechanisms/bh-cooldown-charges.json"
+    ],
+    "open_questions": [
+      "Q-01 剩余：冷却起算事件（开始释放/生效/结束）。",
+      "Q-05/Q-20：多充能恢复调度（顺序 vs 并行、满层停表、连续释放重置）。",
+      "Q-04 剩余：CDR 的 (1−CDR) 乘算全技能通用性。"
+    ],
+    "requery_when": [
+      "用户拍板多充能调度后",
+      "多充能技能接入时间轴时"
+    ]
+  },
+  "compatibility_baseline": {
+    "baseline_id": "phase1-dataset-003 / bh-stage1-v4 / skill-timing-v1",
+    "game_version": "1.5.2 数据 + 官方 support 页与官方指南",
+    "note": "冷却值以 1/充能速率为资料口径；游戏内实测与官方页冲突时以本地数据为数值权威。"
+  },
+  "case_scope": [
+    "black-hole"
+  ],
+  "reuse_mode": "shared"
+}

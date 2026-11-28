@@ -75,6 +75,8 @@ SOFTWARE.
   - 第三方站点的原始 JS/页面缓存（仅用于本地离线提取，不再分发）。
 - 运行所需的大体积 dataset（`data.sqlite`，约 251 MB）通过 GitHub Release 附件分发，仓库正文不包含该文件；其 sha256 记录在 `data/current.json`。
 
+时序注册表 `tools/phase3/rules/skill-timing-v1.json` 包含从上述数据集整理的技能、动作与效果规范化字段，以及标有来源和状态的机制事实。相关证据见 `docs/evidence/skill-timing/`。其来源数据与游戏内容仍适用本节的分发边界。公开时序示例使用合成参数。
+
 ## 5. 游戏与商标声明
 
 Last Epoch 及相关名称、标识、游戏内容与数据版权归 **Eleventh Hour Games** 所有。

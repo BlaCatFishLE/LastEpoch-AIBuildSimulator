@@ -1,0 +1,38 @@
+{
+  "cast_starts_s": {
+    "main": [
+      0,
+      2,
+      4
+    ]
+  },
+  "damage": [
+    [
+      2,
+      100
+    ],
+    [
+      4,
+      100
+    ],
+    [
+      6,
+      100
+    ]
+  ],
+  "observed_damage": 300,
+  "skipped_attempts": [
+    {
+      "t": 1,
+      "reasons": [
+        "action_busy"
+      ]
+    },
+    {
+      "t": 3,
+      "reasons": [
+        "action_busy"
+      ]
+    }
+  ]
+}

@@ -199,6 +199,11 @@ class CalculationManager:
             evaluation=read(pointer)['evaluation_id']
         info=read(self.paths(key,evaluation)/'status.json')
         info['stale']=document_key(doc)!=info['document_key']
+        from timeline import saved_status
+        timeline=saved_status(self.workspace,key,document_key(doc))
+        if timeline:
+            if info.get('status')=='completed' and timeline.get('plan_key')!=info.get('plan_key'):timeline['stale']=True
+            info['timeline']=timeline
         if info['status']!='completed':
             for prior in sorted((self.workspace.config_path(key)/'evaluations').glob('*/status.json'),key=lambda p:p.stat().st_mtime,reverse=True):
                 success=read(prior)
@@ -211,7 +216,11 @@ class CalculationManager:
         path=self.paths(key,evaluation)
         info=read(path/'status.json')
         if name=='dps-report.html' and info['status']!='completed':raise ValueError('当前计算尚未生成可用报告')
-        return (path/name).read_bytes()
+        content=(path/name).read_bytes()
+        if name=='dps-report.html':
+            from timeline import current_report_view
+            return current_report_view(content,path,key,evaluation,self.workspace)
+        return content
 
     def _run(self,doc,info,path):
         from service import Workspace,atomic,now
@@ -290,8 +299,11 @@ class CalculationManager:
             if not validation['passed']:raise RuntimeError('结果一致性检查未通过：'+str(validation.get('issues')))
             base='/api/evaluation?id='+doc['id']+'&evaluation='+info['evaluation_id']
             report_context={'read_only':True,'editor_url':'/?config='+doc['id'],'editor_snapshot':{'name':doc['name'],'character':{'class':workspace.name(spec['character']['class']['ref']['entity_id']),'mastery':workspace.name(spec['character']['mastery']['ref']['entity_id']),'level':spec['character']['level']},'conditions':conditions,'allocations':[{'name':workspace.trees.get(s.get('tree',{}).get('entity_id'),{}).get('name','Talents'),'nodes':[{'name':workspace.name(n.get('ref',{}).get('entity_id')),'points':n.get('points',0)} for n in s.get('nodes',[]) if n.get('points',0)>0]} for s in [spec.get('passive_tree',{}),*spec.get('specializations',[])]]}}
-            rendered=unified.render_stage(case,root=self.root,run_dir=path,endpoint=f'http://127.0.0.1:{self.port}/recompute',report_context=report_context)
+            from timeline import timeline_available
             result=read(path/'result.json')
+            if timeline_available(workspace,read(path/'calculation-plan.json'),result):
+                report_context['timeline_url']='/timeline?id='+doc['id']+'&evaluation='+info['evaluation_id']
+            unified.render_stage(case,root=self.root,run_dir=path,endpoint=f'http://127.0.0.1:{self.port}/recompute',report_context=report_context)
             totals=result.get('totals') or {};dps=totals.get('dps')
             if dps is None:dps=totals.get('horizon_dps')
             if dps is not None and (not isinstance(dps,(int,float)) or not math.isfinite(dps)):raise RuntimeError('结果 DPS 不是有限数值')

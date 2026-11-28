@@ -1,0 +1,148 @@
+{
+  "schema": "le-knowledge-mechanism-v1",
+  "mechanism_id": "skill-timing-base-action",
+  "revision": 3,
+  "title": {
+    "zh": "全技能基础动作率与动作时间口径（资料层）",
+    "en": "Base action rate and action time (skill timing, data layer)"
+  },
+  "aliases": [
+    "Base Speed",
+    "base action rate",
+    "动作率",
+    "动作时间",
+    "as x speedMultiplier",
+    "cast_time_ms",
+    "useDuration"
+  ],
+  "selectors": [
+    {
+      "kind": "mechanism",
+      "namespace": "mechanism",
+      "ids": [
+        "skill-timing-base-action"
+      ]
+    }
+  ],
+  "applicability": {
+    "components": [
+      "cast",
+      "frequency",
+      "action"
+    ],
+    "notes": "适用于 182 个玩家技能中带普通速度缩放的技能；引导技能与无速度缩放位移技能的 Base Speed 语义不同，不套用同一公式（引导跳率/位移速度）。",
+    "tags": []
+  },
+  "rule_ref": {
+    "kind": "dataset_entity",
+    "ref": "skills.extensions.as / speedMultiplier",
+    "path": "data/releases/phase1-dataset-003/data.sqlite",
+    "locator": "skills[].extensions"
+  },
+  "parameter_bindings": [
+    {
+      "parameter": "base_rate_per_s",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/skills[].action.base_rate_per_s",
+      "unit": "actions/second",
+      "note": "= as × speedMultiplier，且 as × useDuration 恒为 1.1（172/172 原始记录），等价于 1.1×speedMultiplier/useDuration；外部官方 Base Speed 27/27 适用技能相符。"
+    },
+    {
+      "parameter": "speed_scaling_stat",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/skills[].action.action_speed_stat",
+      "note": "speedScaler 映射：2=attack_speed（56 条）、3=cast_speed（106 条）、54=none（20 条）；来自仓库逆向证据。"
+    },
+    {
+      "parameter": "cast_time_ms",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/skills[].action.cast_time_ms",
+      "unit": "milliseconds",
+      "note": "原始 useDuration×1000；不是动作时间，只作对照字段。"
+    },
+    {
+      "parameter": "use_delay",
+      "source": "tools/phase3/rules/skill-timing-v1.json#/skills[].action.use_delay",
+      "unit": "seconds",
+      "note": "语义未确认（两说冲突），不能当命中延迟。"
+    }
+  ],
+  "handler_ref": {
+    "module": "le_calc.cooldown",
+    "symbol": "compute_cast_time",
+    "note": "cast_time = 1/(as×speedMultiplier×(1+Σincreased cast speed))；timeline_support.py 的 base_rate 取同一口径。"
+  },
+  "aggregation": {
+    "operation": "frequency",
+    "stacking_policy": "none",
+    "order_policy": "base_rate = as×speedMultiplier = 1.1×speedMultiplier/useDuration；动作率 × (1+Σincreased 速度) × Π(1+more 速度)；increased 加算、more 各自乘算（仓库逆向 + planner 参考）"
+  },
+  "evidence_state": "derived",
+  "implementation_state": "draft",
+  "evidence_refs": [
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/skill-timing/timing-mechanics-public-20261115.zh-CN.md#2",
+      "note": "官方 Base Speed 与本地 as×speedMultiplier 27/27 相符；引导/位移例外。"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/skill-timing/timing-mechanics-public-20261115.json#/general_facts",
+      "note": "G01/G02/G03 与 6 个点名技能 skill_facts。"
+    },
+    {
+      "kind": "dataset",
+      "locator": "data/releases/phase1-dataset-003/data.sqlite#skills[].extensions",
+      "note": "as、useDelay、speedScaler、speedMultiplier 原始字段。"
+    },
+    {
+      "kind": "report",
+      "locator": "archive://reports/research/skill-timing/skill-timing-20261115-full/semantics/findings.zh-CN.md#41",
+      "note": "语义分析：cast_time_ms=round(useDuration×1000) 172/172 一致；as×useDuration 恒为 1.1。"
+    },
+    {
+      "kind": "document",
+      "locator": "docs/contracts/skill-timing-fields.zh-CN.md#5",
+      "note": "资料层字段口径与状态词表。"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/timeline-flame-reave-20261125.zh-CN.md",
+      "note": "时间轴开始消费同版本注册表中的动作率及瞬发字段。Flame Reave 校验公共计划的基础攻速，Enchant Weapon 用已确认的瞬发。"
+    }
+  ],
+  "validation_refs": [
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/derivations.json#/derivations/action_time",
+    "report:archive://reports/research/skill-timing/skill-timing-20261115-full/validation-report.json"
+  ],
+  "interaction_requirements": [
+    {
+      "with": "timeline-auxiliary-lifecycle",
+      "requirement": "辅助技能排程的 base_rate 与 BH 时间轴切片使用同一口径，不能另建一套动作时间。",
+      "evidence_locator": "tools/bd_editor/timeline_support.py#resolve_supports"
+    }
+  ],
+  "research_notes": {
+    "checked_sources": [
+      "docs/evidence/skill-timing/timing-mechanics-public-20261115.zh-CN.md",
+      "tools/phase3/src/le_calc/cooldown.py",
+      "tools/bd_editor/timeline_support.py"
+    ],
+    "open_questions": [
+      "Q-02 剩余：引导技能/无速度缩放位移技能的 Base Speed 语义不同。",
+      "Q-18：useDelay 是否进入时间轴（游戏代码骨架 vs planner 参考实现冲突）。",
+      "Q-19：动作后摇/动画锁定/可取消性未确认。",
+      "Q-03：逐技能缩放标签未全量核对（speedScaler 2=AttackSpeed、3=CastSpeed 有逆向证据）。"
+    ],
+    "requery_when": [
+      "用户拍板 useDelay/后摇口径后",
+      "官方页逐技能核对完成或数据版本升级后"
+    ]
+  },
+  "compatibility_baseline": {
+    "baseline_id": "phase1-dataset-003 / skill-timing-v1",
+    "game_version": "1.5.2 数据 + 官方 support 页（2026-02-19/2026-07-15 更新）",
+    "note": "外部页更新日期早于数据集快照时，数值冲突以本地数据为准。"
+  },
+  "case_scope": [
+    "black-hole"
+  ],
+  "reuse_mode": "shared"
+}

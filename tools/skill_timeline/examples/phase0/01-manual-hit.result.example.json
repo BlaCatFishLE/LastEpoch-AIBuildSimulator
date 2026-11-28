@@ -1,0 +1,95 @@
+{
+  "version": "skilltimeline-result-v1",
+  "name": "01-manual-hit",
+  "casts": [
+    {
+      "cast_id": "cast-1",
+      "skill_id": "main",
+      "source": "manual",
+      "requested_start_s": 0,
+      "start_s": 0,
+      "action_end_s": 1,
+      "activation_s": 1,
+      "activated": true,
+      "forced": false,
+      "conflicts": []
+    },
+    {
+      "cast_id": "cast-2",
+      "skill_id": "main",
+      "source": "manual",
+      "requested_start_s": 2,
+      "start_s": 2,
+      "action_end_s": 3,
+      "activation_s": 3,
+      "activated": true,
+      "forced": false,
+      "conflicts": []
+    }
+  ],
+  "attempts": [],
+  "effect_events": [],
+  "effect_intervals": [],
+  "damage_events": [
+    {
+      "event_id": "damage-1",
+      "t": 1,
+      "amount": 100,
+      "owner_skill_id": "main",
+      "cast_id": "cast-1",
+      "instance_id": null,
+      "component": "hit"
+    },
+    {
+      "event_id": "damage-2",
+      "t": 3,
+      "amount": 100,
+      "owner_skill_id": "main",
+      "cast_id": "cast-2",
+      "instance_id": null,
+      "component": "hit"
+    }
+  ],
+  "state_events": [],
+  "curves": {
+    "sample_times_s": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "cumulative_damage": [
+      0,
+      100,
+      100,
+      200
+    ],
+    "rolling_dps": [
+      0,
+      100,
+      0,
+      100
+    ]
+  },
+  "summary": {
+    "stop_window_damage": 200,
+    "observed_damage": 200,
+    "stop_window_average_dps": 66.66666666666667,
+    "observed_average_dps": 66.66666666666667,
+    "by_skill": {
+      "main": {
+        "casts": 2,
+        "damage": 200
+      }
+    },
+    "by_cast": {
+      "cast-1": {
+        "damage": 100
+      },
+      "cast-2": {
+        "damage": 100
+      }
+    }
+  },
+  "remaining_effects": []
+}

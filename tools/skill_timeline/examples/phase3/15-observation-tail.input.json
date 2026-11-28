@@ -1,0 +1,67 @@
+{
+  "version": "skilltimeline-input-v1",
+  "name": "15-observation-tail",
+  "settings": {
+    "stop_cast_s": 0.5,
+    "observe_until_s": 1,
+    "dps_window_s": 1,
+    "sample_step_s": 1
+  },
+  "initial": {
+    "stats": {},
+    "buffs": []
+  },
+  "skills": {
+    "main": {
+      "name": "合成验算技能",
+      "instant": true,
+      "base_action_s": 0,
+      "action_speed_stat": "cast_speed_multiplier",
+      "activation_delay_s": 0,
+      "applications": [
+        {
+          "effect_id": "field",
+          "trigger": "activation"
+        }
+      ]
+    }
+  },
+  "effects": {
+    "field": {
+      "name": "合成持续实例",
+      "kind": "periodic",
+      "duration_s": 4,
+      "owner_scope": "target",
+      "instance_policy": "replace",
+      "ticks": [
+        {
+          "offset_s": 0,
+          "base": 100
+        },
+        {
+          "offset_s": 1,
+          "base": 100
+        },
+        {
+          "offset_s": 2,
+          "base": 100
+        },
+        {
+          "offset_s": 3,
+          "base": 100
+        }
+      ]
+    }
+  },
+  "tracks": [
+    {
+      "skill_id": "main",
+      "manual_times_s": [
+        0
+      ]
+    }
+  ],
+  "output_skill_ids": [
+    "main"
+  ]
+}

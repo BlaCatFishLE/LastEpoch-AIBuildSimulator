@@ -1,7 +1,7 @@
 {
   "schema": "le-knowledge-mechanism-v1",
   "mechanism_id": "bh-cond-chilled-touch",
-  "revision": 3,
+  "revision": 4,
   "title": {
     "zh": "Chilled Touch（Frost Wall + 目标冰缓：+more 伤害）",
     "en": "Chilled Touch (Frost Wall active + chilled target: more damage)"
@@ -60,6 +60,11 @@
       "parameter": "state",
       "source": "current:scenario#/states",
       "note": "临时 Buff 默认关闭，目标条件单独声明；单次就绪不等于循环常驻。"
+    },
+    {
+      "parameter": "timeline lifecycle",
+      "source": "tools/phase3/rules/timeline-support-v1.json#skills",
+      "note": "有排入关联辅助技能时，以该技能生效/重置/到期为准；覆盖固定开关和独立窗口。"
     }
   ],
   "handler_ref": {
@@ -77,12 +82,12 @@
     },
     {
       "kind": "document",
-      "locator": "archive://reports/black-hole/save-build-bh-affix-db/conditional-evaluation.json#/evaluation/effects/6",
+      "locator": "reports/black-hole/save-build-bh-affix-db/conditional-evaluation.json#/evaluation/effects/6",
       "note": "当前 run 求值：未激活。"
     },
     {
       "kind": "document",
-      "locator": "archive://reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/frost_wall.chilled_touch",
+      "locator": "reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/frost_wall.chilled_touch",
       "note": "条件重算通道状态。"
     },
     {
@@ -92,24 +97,29 @@
     },
     {
       "kind": "document",
-      "locator": "docs/mechanisms.md#35-机制条目总表",
+      "locator": "docs/mechanisms.md#3.5",
       "note": "支持级别分类表。"
     },
     {
       "kind": "document",
-      "locator": "archive://examples/black-hole/inputs/calculation-input.affix-db.json#/skills/specializations/4/nodes/8/points",
+      "locator": "examples/black-hole/inputs/calculation-input.affix-db.json#/skills/specializations/4/nodes/8/points",
       "note": "迁移前案例参数定位，仅作证据"
     },
     {
       "kind": "document",
-      "locator": "archive://examples/black-hole/scenario/conditional-scenario.json#/states/player.frost_wall_active",
+      "locator": "examples/black-hole/scenario/conditional-scenario.json#/states/player.frost_wall_active",
       "note": "迁移前案例参数定位，仅作证据"
+    },
+    {
+      "kind": "evidence_doc",
+      "locator": "docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md",
+      "note": "用户确认的时序模型与目录持续参数；不改变既有伤害公式。"
     }
   ],
   "validation_refs": [
     "tools/phase3/tests/test_conditional_recompute.py::RecomputeEffectDirectionTests::test_chilled_touch_untagged_more_hits_body_and_ignite",
     "tools/phase3/tests/test_conditional_recompute.py::RecomputeChannelSupportTests::test_covers_every_registered_effect",
-    "archive://docs/reviews/unified-report-buff-restore-20261112.zh-CN.md"
+    "docs/reviews/unified-report-buff-restore-20261112.zh-CN.md"
   ],
   "interaction_requirements": [
     {
@@ -126,9 +136,10 @@
   "research_notes": {
     "checked_sources": [
       "tools/phase3/rules/conditional-effects-bh-stage1-v1.json#/effects/6",
-      "archive://reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/frost_wall.chilled_touch",
+      "reports/black-hole/save-build-bh-affix-db/conditional-recompute.json#/application_states/frost_wall.chilled_touch",
       "tools/phase3/rules/conditional-effects-bh-stage1-v1.json#/shared_states",
-      "tools/phase3/tests/test_conditional_recompute.py"
+      "tools/phase3/tests/test_conditional_recompute.py",
+      "docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md"
     ],
     "open_questions": [
       "Chilled Touch 的 more 是否作用于 Black Hole 施加的 Ignite 未确认；注册表 research.status=assumed，重算通道当前按 body+ignite 应用（若最终确认不含点燃，重算数值会偏低）。",
