@@ -1,6 +1,6 @@
 # 版本控制、发布与数据分发（version-control）
 
-> 当前公开版本 **v0.4.2**（2026-11-13）：新增本机 BD 编辑器（`\scripts\le.ps1 editor`）与配套契约/知识；v0.4.0 / v0.4.1 为已发布快照。
+> 当前公开版本 **v0.5.0**（2026-12-01）：时序实验室（SkillTimeline）并入仓库 `tools/skill_timeline/`，编辑器与独立实验室共用同一时序模块；v0.4.2 为上一公开版（本机 BD 编辑器），v0.4.0 / v0.4.1 为更早快照。
 
 本文件规定：仓库跟踪什么、什么一发布就不能改、提交/标签怎么写、dataset 如何分发、发布包怎么生成与校验。
 **所有 git 操作由仓库维护者执行**，本文件只写约定与可核对的事实。实际忽略规则以仓库根 `.gitignore` / `.gitattributes` 为准。
@@ -9,10 +9,10 @@
 
 - 仓库根目录 = 本工程根目录；**一个仓库**管理业务模块、规则、脚本、文档、知识与必要数据，不按模块拆多个仓库。
 - 默认分支 `main`。
-- **公开发布使用新的 GitHub 仓库，单次初始提交，不包含旧私有仓库历史**；旧私有仓库留档，不迁移其历史提交。
+- **公开发布使用独立的 GitHub 仓库（`BlaCatFishLE/LastEpoch-AIBuildSimulator`），不包含旧私有仓库历史**；旧私有仓库留档，不迁移其历史提交。公开仓库的每个版本以默认分支上的新提交 + annotated tag 记录，已发布 tag 不移动（v0.4.0 初始快照 → v0.4.1 → v0.4.2 → v0.5.0）。
 - 提交身份使用维护者自己的 GitHub 配置；不伪造他人身份、不写本机用户名/邮箱到文件正文。
 - 大文件不进 git 正文：dataset（约 251 MB）通过 **GitHub Release 附件** 分发；本机虚拟环境、外部运行时、用户产物不入库。
-- 提交前先 `le.ps1 doctor` + 受影响测试通过（公开版允许依赖本地案例的测试 SKIP，但需如实记录）；提交后工作树应干净。
+- 提交前先 `le.ps1 doctor` + 受影响测试通过（公开版允许依赖本地案例的测试 SKIP，但需如实记录）；提交后工作树应干净。纯文档改动不要求重跑 doctor/测试，提交前检查相对链接与版本口径，并在提交说明中注明未运行测试。
 
 ## 2. 跟踪与忽略策略
 
@@ -69,7 +69,8 @@
 ## 5. dataset 分发与恢复
 
 - 运行所需 dataset 是 `phase1-dataset-003`（约 251 MB），作为 GitHub Release 附件 `data.sqlite` 分发（tag 与仓库地址见 README）。
-- 下载脚本：`scripts/fetch_dataset.ps1 -Repo BlaCatFishLE/LastEpoch-AIBuildSimulator [-Tag v0.4.1] [-Url <直链>] [-OutFile <路径>]`。
+- 下载脚本：`scripts/fetch_dataset.ps1 -Repo BlaCatFishLE/LastEpoch-AIBuildSimulator [-Tag v0.4.2] [-Url <直链>] [-OutFile <路径>]`。
+  v0.5.0 未重新上传 dataset，继续使用 v0.4.2 Release 的 `data.sqlite` 附件；脚本默认 `-Tag v0.4.2`。
   默认落盘 `data/releases/phase1-dataset-003/data.sqlite`，先写 `.part` 再校验 `data/current.json` 的 `file_sha256`（`afa79e9f…`），成功后原子改名；失败删除临时文件并打印期望/实际 sha256。
 - 手动恢复：从 Releases 下载 `data.sqlite` → 放到 `data/releases/phase1-dataset-003/data.sqlite` → 用 `Get-FileHash -Algorithm SHA256` 核对 `data/current.json` 的 `file_sha256`。
 - 恢复后跑 `.\scripts\le.ps1 doctor`；如需重建指针，只通过 publish 流程，不手改 `data/current.json`。
@@ -97,21 +98,22 @@
 
 ## 7. tag 与发布流程
 
-1. **创建新仓库**（不含旧历史），完成单次初始提交，确认 `git status` 干净、待提交清单与 `.gitignore` 一致。
-2. 在干净 clone 上按 [README](../README.md)“快速开始”复核：创建 venv → `doctor` → `knowledge rebuild` + `search` → 受影响 `test --suite` → 模板/合成最小输入 `import → prepare → run → validate/serve` → 打开 HTML；把结果填入 README 的“验证状态”区块。
-3. 打 annotated tag：`v0.4.1`（发布后不再悄悄修改该版本对应的提交）。
-4. 创建 GitHub Release（tag `v0.4.1`），上传 dataset 附件：
-   - 附件名 `data.sqlite`，内容为 `phase1-dataset-003/data.sqlite`；
-   - 发布说明中给出 sha256（与 `data/current.json` 的 `file_sha256` 一致：`afa79e9f…`）与下载后放置路径；
-   - 若 dataset 或仓库地址变化，同步更新 README 的示例命令与占位符。
-5. 发布包（可选）：从该 tag 的干净工作树生成 `scripts/package.py` 输出（默认 `dist/`），再用 `scripts/check_package.py` 校验；`package-manifest.json` 记录 commit/tag、数据指纹与逐文件 SHA-256，且不把自己列进文件清单（避免自引用）。
+1. **确认公开仓库与历史边界**：公开仓库独立于旧私有仓库，不混入旧历史；初始快照（v0.4.0）之后，每个版本在 `main` 上以新提交记录，并保留对应 annotated tag。
+2. 在干净 clone / 干净工作树上按 [README](../README.md)“快速开始”复核：创建 venv → `doctor` → `knowledge rebuild` + `search` → 受影响 `test --suite` → 模板/合成最小输入 `import → prepare → run → validate/serve` → 打开 HTML；把结果填入 README 的“验证状态”区块。
+3. 打 annotated tag（例如 `v0.5.0`）：tag 指向验收提交，发布后不再移动。
+4. 创建 GitHub Release（同一 tag），并决定 dataset 附件策略：
+   - 新版本重新分发 dataset 时，附件名 `data.sqlite`，发布说明给出 sha256（与 `data/current.json` 的 `file_sha256` 一致：`afa79e9f…`）与下载后放置路径；
+   - 沿用旧版本附件时（如 v0.5.0 沿用 v0.4.2），发布说明必须写明沿用哪个 tag、sha256 与 `fetch_dataset.ps1` 的默认 `-Tag`，不能让读者误以为本 Release 带有数据库附件。
+5. 发布包（可选）：从该 tag 的干净工作树生成 `scripts/package.py` 输出，再用 `scripts/check_package.py` 校验；`package-manifest.json` 记录 commit/tag、数据指纹与逐文件 SHA-256，且不把自己列进文件清单（避免自引用）。发布包作为 Release 附件上传时，在发布说明中给出文件名与 sha256。
 
 ## 8. 发布前检查清单
 
-- [ ] 工作树干净，当前提交就是验收提交；tag `v0.4.1` 已打。
+- [ ] 工作树干净，当前提交就是验收提交；对应 annotated tag 已打，且未被移动。
 - [ ] `.gitignore` / `.gitattributes` 与第 2、4 节一致；待提交清单无用户产物、第三方原始快照、本机配置。
 - [ ] 公开文件中**没有**个人机器绝对路径、用户名、邮箱、QQ、第三方版权代码或未授权游戏数据。
 - [ ] `doctor`、`knowledge rebuild`、受影响 `test --suite` 通过（失败/跳过项已记录并说明原因）。
 - [ ] 干净 clone 按 README 快速开始走通；HTML 可打开；条件重算（`serve`）按需验证。
-- [ ] Release 已上传 `data.sqlite`，README/本文中的 sha256 与实际一致；下载后放置路径正确。
+- [ ] dataset 附件策略已写明：本 Release 新上传的 `data.sqlite`，或沿用某个旧 tag 的附件（写明 tag、sha256 与 `fetch_dataset.ps1 -Tag`）；README/本文与实际一致，下载后放置路径正确。
+- [ ] 如附发布包：文件名、大小与 sha256 已写入发布说明；包内 `package-manifest.json` 的 commit/tag 与本次 tag 一致，且 `check_package.py` 通过。
+- [ ] 版本状态已同步：README、`docs/current-status.md`、本文顶部与 `docs/releases/<版本>.zh-CN.md` 指向同一个已发布 tag。
 - [ ] dataset/词缀库的版本与再分发声明见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)；LICENSE 未被修改。

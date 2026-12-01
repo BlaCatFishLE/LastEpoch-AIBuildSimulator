@@ -8,6 +8,8 @@ Last Epoch 离线构筑工具集：从本机离线存档导入构筑 → 匹配�
 
 支持的是**有限的计算切片**，不是“任意技能、完整战斗模拟”：
 
+- 当前公开版本 **v0.5.0**（2026-12-01）：时序实验室并入 `tools/skill_timeline/`，编辑器详情页提供「时间轴模式」；上一版 v0.4.2（2026-11-13）为本机 BD 编辑器。版本与发布状态见 [docs/version-control.md](docs/version-control.md) 与 [v0.5.0 发布说明](docs/releases/v0.5.0.zh-CN.md)。
+
 | 能力 | 状态 |
 |---|---|
 | 离线存档解析为 BD（clean-room、只读；`1CHARACTERSLOT_BETA_*`、`STASH_*`） | 支持（无外部工具依赖） |
@@ -52,7 +54,7 @@ git clone https://github.com/BlaCatFishLE/LastEpoch-AIBuildSimulator.git
 cd <REPO>
 ```
 
-下载 dataset（推荐，自动校验 sha256 并原子落盘）：
+下载 dataset（推荐，自动校验 sha256 并原子落盘）；数据库沿用 v0.4.2 Release 附件，v0.5.0 未重复上传 `data.sqlite`：
 
 ```powershell
 .\scripts\fetch_dataset.ps1 -Repo BlaCatFishLE/LastEpoch-AIBuildSimulator
@@ -201,6 +203,21 @@ dist/             打包输出（gitignored）
 - [docs/contracts/bd-editor-player-projection.md](docs/contracts/bd-editor-player-projection.md)：编辑器玩家投影与校验契约。
 
 ## 验证状态
+
+**公开发布验证（2026-12-01，tag v0.5.0）**
+
+- **仓库与 Release**：<https://github.com/BlaCatFishLE/LastEpoch-AIBuildSimulator/releases/tag/v0.5.0>；tag `v0.5.0` 指向 commit `4bc298d`。发布包 `LastEpoch-BuildSimulator-0.5.0.zip`（7,136,946 bytes，sha256 `17c0974a396ca9b0a241f9b7bc376d1a16b924a7ee8bfcf31ba45a81900a2ae5`）由该 tag 的干净工作树生成；`package-manifest.json` 记录 commit/tag、`worktree_clean=true` 与 981 个文件的逐文件 SHA-256；解压后可用 `python scripts/check_package.py <目录>` 复核。
+- **dataset**：本 Release 未重新上传数据库；继续使用 v0.4.2 Release 的 `data.sqlite`（263,401,472 bytes，sha256 `afa79e9fda0023b2ed09f4cbe8e07da436e0c74c03f34f80772da471c0adb8ab`），`fetch_dataset.ps1` 默认 `-Tag v0.4.2`。
+- **v0.5.0 更新范围**：SkillTimeline 并入 `tools/skill_timeline/`；编辑器详情页新增「时间轴模式」（本职业技能轨道、手动/自动释放含「紧接指定技能」、动态 Buff 窗口、运行并保存时序摘要）；同步时序资料注册表 `tools/phase3/rules/skill-timing-v1.json`、`timeline-support-v1.json`、5 条机制知识与编辑器时序 API/页面；`config/project.json` → `0.5.0`。
+- **验证环境**：Windows 10（10.0.19045）、PowerShell 7.6.10（脚本声明 5.1+）、Python 3.12.14。
+- **已执行**：
+  - `le.ps1 doctor`：PASS（dataset 指针 + sha256 + SQLite 可读）；
+  - `python scripts/check_timeline_release.py`（干净工作树 @ `4bc298d` + v0.4.2 dataset）：黑洞 `bh2`、Flame Reave `fr11mv` 各自「报告 → 排程 → 模拟 → 保存 → 重开」**passed**；未接入主技能时时间轴入口关闭、普通报告正常渲染；
+  - Flame Reave 构筑中「紧接指定技能」Flame Ward 接在 Enchant Weapon 后释放并按同刻开始（发布准备时网页记录；同一断言在 `check_timeline_release.py` 中执行并通过）；
+  - `check_package.py`（干净解压）：PASS（0 FAIL、1 WARN：8 个既有测试/来源文本保留机器路径示例；便携面无本机绝对路径、无个人身份标记）；
+  - ZIP 完整性：981 个文件与 tag `v0.5.0` 源码树逐字节一致（仅额外 `package-manifest.json`），清单哈希 0 不符。
+- **快照边界**：时序计伤仍只覆盖黑洞 / Flame Reave 的已建模变体；多充能调度、后摇/命中延迟、引导、召唤、装备触发等资料层项未接入。
+- **未验证项（如实列出）**：完整 `test --suite all`、游戏内实测、完整网页验收矩阵；真实用户存档的完整首接仍需自备可选 Node + `lastepochsupertools`。能力边界见 [docs/current-status.md](docs/current-status.md)。
 
 **公开发布验证（2026-11-13，tag v0.4.2）**
 

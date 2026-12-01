@@ -2,6 +2,8 @@
 
 日期：2026-11-15。状态：接口已实现，当前 BH 与四个辅助技能已迁入。第一步仅统一接入边界；非 BH 实际主技能、多技能计伤、引导/连招/召唤等扩展等待数据整理后的后续阶段。
 
+> 2026-12-01 备注：SkillTimeline 已并入本仓库 `tools/skill_timeline/`；下文路径按仓库根相对给出，接口语义与结论不变。
+
 ## 职责与当前范围
 
 ```text
@@ -22,7 +24,7 @@ RuntimeProvider → 原时间轴引擎：动作、资源、命中、效果实例
 
 ## SkillBinding：一次冻结构筑的技能绑定
 
-定义在同级 SkillTimeline 的 `skilltimeline/bindings.py`。每个技能由一个绑定对象描述：
+定义在仓库内 `tools/skill_timeline/skilltimeline/bindings.py`。每个技能由一个绑定对象描述：
 
 | 字段 | 含义 |
 |---|---|
@@ -80,7 +82,7 @@ Buff的基础生命周期仍在冻结绑定时确定；本步没有增加依赖�
 
 ## 当前LE实现位置
 
-以下路径位于同级SkillTimeline项目：
+以下路径位于仓库内 `tools/skill_timeline/`：
 
 - `skilltimeline/le_bindings.py`：显式主技能适配器登记及一次构筑的绑定组装；当前只登记BH。
 - `skilltimeline/le_bh.py`：把既有BH单次本体、施加周期、点燃批次结果投影为统一绑定；BH专用报告字段集中在这里。静态初始投影复用原 `le_periodic.py`。
@@ -88,7 +90,7 @@ Buff的基础生命周期仍在冻结绑定时确定；本步没有增加依赖�
 - `skilltimeline/le_dynamic.py`：冻结状态、独立Buff窗口、时间轴优先、公共执行器状态缓存、绑定求值和保存前参数检查。动作/资源/效果回调统一读取绑定快照，不再按主辅技能分支。
 - `skilltimeline/engine.py`、`automation.py`：消费标准时间和金额，不识别BH或Prepared Wards名称。
 
-主项目继续由 `tools/bd_editor/timeline.py` 读取冻结求值与BuildSpec，调用既有统一执行器；`timeline_support.py`暂时读取现有四技能资料。Bootstrap标题从实际绑定主技能名称取得。新结果额外提供 `le_skill_bindings`，包含版本、主技能ID、各绑定的角色、伤害能力、效果和来源；原曲线与保存摘要字段保留。
+编辑器继续由 `tools/bd_editor/timeline.py` 读取冻结求值与BuildSpec，调用既有统一执行器；`timeline_support.py`暂时读取现有四技能资料。Bootstrap标题从实际绑定主技能名称取得。新结果额外提供 `le_skill_bindings`，包含版本、主技能ID、各绑定的角色、伤害能力、效果和来源；原曲线与保存摘要字段保留。
 
 ## 与正在整理的数据的对接
 
@@ -108,6 +110,6 @@ Buff的基础生命周期仍在冻结绑定时确定；本步没有增加依赖�
 - 8项接口检查：定义与来源组装、动作锁定/动态恢复进度、持续实例快照、最终命中/逐跳/连续金额不二次乘区、按绑定资源判断重复周期、未登记技能提示、原合成路径。
 - 现有触发3项、当前native真实构筑辅助技能6项、保存身份2项通过。
 - 使用此前实际页面导出的同一份四辅助技能安排，对比本次结果：释放、尝试、状态、效果事件/区间、离散和连续伤害、曲线、汇总等12个非LE元数据字段逐字段完全相同。总伤害均为177,156,899.2678116。
-- 本轮只做定向检查及一条重算服务请求，不跑全仓回归、不覆盖用户保存安排；真实结果记录位于同级SkillTimeline的 `reports/skill-binding-step1-20261115/`。
+- 本轮只做定向检查及一条重算服务请求，不跑全仓回归、不覆盖用户保存安排；真实结果记录位于合并前独立 SkillTimeline 仓库的 `reports/skill-binding-step1-20261115/`（未随公开仓库分发）。
 
 这次是工程接入接口整理，游戏机制与证据沿用现有规则，未新增游戏时长或伤害规则。完整的全技能资料与后续实际技能支持仍分别交付。

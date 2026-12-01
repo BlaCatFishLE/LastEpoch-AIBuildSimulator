@@ -1,6 +1,6 @@
 # docs 索引
 
-首次接手见 [上手指南](agent-quickstart.zh-CN.md)，包含导入、统一 DPS、时间轴和交接步骤。 [v0.5.0 说明](releases/v0.5.0.zh-CN.md) [v0.5.0 说明](releases/v0.5.0.zh-CN.md)
+首次接手见 [上手指南](agent-quickstart.zh-CN.md)，包含导入、统一 DPS、时间轴和交接步骤。当前公开版说明见 [v0.5.0 说明](releases/v0.5.0.zh-CN.md)；版本与发布状态见 [version-control.md](version-control.md)。
 
 本目录是公开仓库的文档入口。新存档先按仓库根 [AGENTS.md](../AGENTS.md) 的日常顺序导入，再按当前构筑匹配知识；下列资料按需读取，不需要在导入前通读。
 
@@ -9,10 +9,12 @@
 | 文件 | 作用 |
 |---|---|
 | [current-status.md](current-status.md) | 当前能力、支持矩阵、限制、dataset/词缀库版本与最近验证状态 |
+| [agent-quickstart.zh-CN.md](agent-quickstart.zh-CN.md) | 新使用者/agent 上手：环境、导入、DPS、时间轴、交付与交接模板 |
 | [workflow.md](workflow.md) | 从导入到报告的操作流程；新机制接入与最小语义验证规则 |
 | [architecture.md](architecture.md) | 模块职责、数据流、格式契约与绑定/不可变规则 |
 | [version-control.md](version-control.md) | 跟踪与忽略策略、不可变数据、提交/tag/Release 流程、发布检查清单 |
 | [../tools/bd_editor/README.zh-CN.md](../tools/bd_editor/README.zh-CN.md) | 本机 BD 编辑器：启动、配置、条件与计算边界 |
+| [../tools/skill_timeline/README.md](../tools/skill_timeline/README.md) | 时序实验室：事件调度、自动规则、Buff 生命周期、独立示例入口 |
 | [mechanisms.md](mechanisms.md) | 机制证据索引与登记规程（哪些是 confirmed / assumed / unresolved） |
 | [rea-guide.zh-CN.md](rea-guide.zh-CN.md) | 可选的逆向研究工具链（REA/Node/Ghidra/JDK）；工具不随仓库捆绑 |
 | [data-dictionary.zh-CN.md](data-dictionary.zh-CN.md) | 规范化 dataset 的 schema 语义、值状态与单位约定 |
@@ -26,6 +28,8 @@
 | 文件 | 内容 |
 |---|---|
 | [contracts/bd-editor-player-projection.md](contracts/bd-editor-player-projection.md) | 编辑器玩家投影与校验：只读快照、完整装备词条、范围与名称显示 |
+| [contracts/timeline-skill-binding-v1.zh-CN.md](contracts/timeline-skill-binding-v1.zh-CN.md) | SkillTimeline 与统一伤害求值的接入边界（SkillBinding / SkillSnapshot / RuntimeProvider） |
+| [contracts/skill-timing-fields.zh-CN.md](contracts/skill-timing-fields.zh-CN.md) | 时序资料注册表字段口径（动作、冷却/充能、效果生命周期、节点修正） |
 | [contracts/save-onboarding.md](contracts/save-onboarding.md) | 新存档正式接入：来源冻结、BuildSpec 发布、prepare 与报告接入 |
 | [contracts/workflow-interface.md](contracts/workflow-interface.md) | 流水线工作流接口：阶段执行/领域查询/研究交接/提交恢复 |
 | [contracts/component-knowledge-v1.md](contracts/component-knowledge-v1.md) | 构筑组件稳定 ID 与共享知识匹配、当前实例绑定 |

@@ -31,9 +31,11 @@
 
 ## 实现与验证入口
 
+> 路径说明（2026-12-01）：SkillTimeline 已并入本仓库 `tools/skill_timeline/`；本节只更新路径表述，原始观察与数值不变。
+
 - `tools/phase3/rules/timeline-support-v1.json`：共享时序绑定和假设。
 - `tools/bd_editor/timeline_support.py`：当前冻结节点、动作与资源解析。
-- 同级 SkillTimeline 的 `skilltimeline/le_dynamic.py` 与 `engine.py`：事件调度与动态公共求值。
-- 同级 SkillTimeline 的 `scripts/check_le_supports.py`：两份指定当前求值的真实链检查；Prepared Wards 部分为显式合成节点能力测试，不宣称当前构筑分配了该节点。
+- `tools/skill_timeline/skilltimeline/le_dynamic.py` 与 `engine.py`：事件调度与动态公共求值。
+- 合并前独立 SkillTimeline 的 `scripts/check_le_supports.py`（该脚本未随公开仓库分发）：两份指定当前求值的真实链检查；Prepared Wards 部分为显式合成节点能力测试，不宣称当前构筑分配了该节点。
 
 旧详情入口修复只在请求时通过共享渲染器投影，不回写历史报告。正式知识登记 `knowledge/mechanisms/timeline-auxiliary-lifecycle.json`，Craterborn 复用既有 `bh-cond-craterborn`。

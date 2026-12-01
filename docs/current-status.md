@@ -1,9 +1,9 @@
 # 当前状态（current-status）
 
-本仓库 v0.5.0 候选包含时序模式。黑洞与 Flame Reave 的已建模变体可计伤；职业技能库提供基础排程，缺少动作或专用效果绑定时按实际能力显示。使用和交接见 [上手指南](agent-quickstart.zh-CN.md)。
+本仓库 v0.5.0（2026-12-01 发布）包含时序模式。黑洞与 Flame Reave 的已建模变体可计伤；职业技能库提供基础排程，缺少动作或专用效果绑定时按实际能力显示。使用和交接见 [上手指南](agent-quickstart.zh-CN.md)。
 
 > 本页是公开版的能力摘要，不是导入前检查清单，也不复制日常操作规则（见 [workflow.md](workflow.md)、[AGENTS.md](../AGENTS.md)）。
-> 版本：0.4.2（2026-11-13 发布；v0.4.0 / v0.4.1 为已发布快照；本版新增本机 BD 编辑器并同步编辑器相关契约/知识）。数值与结论以当前案例输入、规则包和结果中的 `issues` / `coverage` 为准，不要从本文抄写数值。
+> 版本：0.5.0（2026-12-01 发布；v0.4.2 为上一公开版，v0.4.0 / v0.4.1 为更早快照；本版把时序实验室并入 `tools/skill_timeline/` 并新增时间轴模式）。数值与结论以当前案例输入、规则包和结果中的 `issues` / `coverage` 为准，不要从本文抄写数值。
 
 ## 1. 摘要
 
@@ -25,6 +25,8 @@
 | 词缀库（`data/affix-db/v1`）按基底/位置修正 roll 范围 | 支持 | 数据来源自报游戏 1.5.2 |
 | 构筑知识检索（`knowledge rebuild/search/show`） | 支持 | JSON 权威源 + 可重建 SQLite 索引 |
 | 本机 BD 编辑器（`le.ps1 editor`） | 支持（v0.4.2 新增） | 导入 BuildSpec/编辑器配置，调整装备/词缀/被动/专精/神像/祝福与条件；计算复用统一链路，详情见 [编辑器说明](../tools/bd_editor/README.zh-CN.md) |
+| 时间轴模式（编辑器详情内） | 支持（限定范围：黑洞 / Flame Reave 已建模变体） | 技能轨道、手动/自动释放（含「紧接指定技能」）、动态 Buff 窗口；运行后保存独立时序摘要；其它技能按资料与伤害绑定实际能力提示 |
+| 全技能时序资料注册表（资料层） | 部分（draft / not_implemented 为主） | `tools/phase3/rules/skill-timing-v1.json` 与 `knowledge/mechanisms/skill-timing-*`；资料齐备不等于运行时支持 |
 | Void Cleave / Flame Reave / Black Hole execution-v1 | 支持（限定范围） | plan-v4 / result-v6；各自覆盖缺口见结果与证据 |
 | 共享 damage channel（多类型 added / 增伤闭包） | 支持（现行契约约束） | 按实际伤害类型构造闭包；Elemental 仅 Fire/Cold/Lightning；跨类型标签不误吃增伤；无类型 added 显式 adaptive |
 | 装备页完整词条投影（含 `unique_description`） | 支持（v0.4.1 校正后） | 完整 mods 来自 `calculation_input`；旧 affixes 摘要须标注；输出 `equipment_projection` 完整性标记 |
@@ -60,7 +62,7 @@
 
 **最近验证（作者本地，2026-11-13 修复批次）**：Ballista Armed Construction 修正轮完成 P1-A 伤害通道类型串扰、P1-B 来源绑定可被场景点数/容忍补回、P1-C 结果门禁不足、P1-D 编译期暴击折叠等问题修复，并用复核反例闭合验证；修正候选 run 的 validate 10/10 PASS、单目标 horizon DPS 399,930.37（事件率 0.8/s、4 个伤害类型组件、coverage=partial/31），一次 HTTP 重算成功路径已验，装备页展示完整 189 条词条（含 `unique_description`）。旧候选 run 的 205,207.90 已作废，仅保留历史候选产物；不宣称 canonical、全仓回归或游戏内确认。这属于作者本地候选验证，**不是**干净 clone 上的公开发布验证。
 
-**公开发布验证**：v0.4.0 与 v0.4.1 均已在干净 clone + Release 下载环境完成（tag v0.4.1，2026-11-13；命令与结果见 [README](../README.md) 末尾的“验证状态”区块）。当前发布树内：
+**公开发布验证**：v0.4.0 / v0.4.1 / v0.4.2 均已在干净 clone + Release 下载环境完成（最新为 v0.4.2，2026-11-13）；v0.5.0 发布轮在干净工作树 @ `4bc298d` + v0.4.2 dataset 上完成时间轴冒烟（黑洞 / Flame Reave：报告 → 排程 → 模拟 → 保存 → 重开），详见 [README](../README.md) 的“验证状态”与 [v0.5.0 发布说明](releases/v0.5.0.zh-CN.md)。当前发布树内：
 
 - 代码、配置、测试与测试夹具保留；依赖作者本地案例/报告的测试在缺少数据时会显式 **SKIP**（不是失败）。
 - `test --suite <name>` 按套件运行；完整 `--suite all` 不属于默认验证要求。

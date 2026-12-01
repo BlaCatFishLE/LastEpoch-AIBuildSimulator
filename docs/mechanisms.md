@@ -1,6 +1,7 @@
 # 机制证据与裁决索引（mechanisms）
 
 本文件回答一个问题：**当前计算里每一条规则/每个数值，凭什么这么说？它的适用范围是什么？哪些还只是假设？**
+> 2026-12-01 v0.5.0：时序实验室并入 `tools/skill_timeline/`；新增 5 条时序资料/绑定机制并补齐 §3.5 索引（见 §8）。
 > 2026-11-13 v0.4.2：新增 `skill-level-scope-and-point-budget`（编辑器技能等级作用域与点数预算），并新增 Throne of Ambition 编辑器证据（`docs/evidence/conditional/`）。
 
 计算实现入口在 [`tools/phase3/`](../tools/phase3/README.md)，操作流程见 [workflow.md](workflow.md)，
@@ -200,7 +201,7 @@
 
 ### 3.5 机制条目总表
 
-共 127 条。JSON 是权威源；索引 `knowledge/INDEX.generated.md` 由 `le.ps1 knowledge rebuild` 生成。提取证据见 [`docs/evidence/extracted/`](evidence/extracted/README.zh-CN.md)。
+共 133 条。JSON 是权威源；索引 `knowledge/INDEX.generated.md` 由 `le.ps1 knowledge rebuild` 生成。提取证据见 [`docs/evidence/extracted/`](evidence/extracted/README.zh-CN.md)。
 
 | mechanism_id | 标题 | evidence/implementation | 主 rule_ref |
 |---|---|---|---|
@@ -326,10 +327,16 @@
 | `skill-dark-duellist` | Dark Duellist 准备反击时的全局增伤 | derived/reusable | ruleset_effect:skill-dark-duellist |
 | `skill-entropic-blows` | Entropic Blows 的 Time Rot 层数增伤 | derived/reusable | ruleset_effect:skill-entropic-blows |
 | `skill-hellish-chasm-next-fire` | Hellish Chasm 后续火焰技能增伤 | assumed/reusable | ruleset_effect:skill-hellish-chasm-next-fire |
+| `skill-level-scope-and-point-budget` | 技能等级作用域与编辑器点数预算 | derived/reusable | dataset_entity:stat:letools:coreDB.propertyList:88 |
 | `skill-nether-coating` | Nether Coating 攻速与致盲增伤 | derived/reusable | ruleset_effect:skill-nether-coating |
+| `skill-timing-base-action` | 全技能基础动作率与动作时间口径（资料层） | derived/draft | dataset_entity:skills.extensions.as / speedMultiplier |
+| `skill-timing-cooldown-charges` | 全技能冷却与充能时序口径（资料层） | derived/validated | dataset_entity:skills.extensions.maxCharges / chargesGainedPerSecond |
+| `skill-timing-effect-lifecycle` | 全技能效果生命周期资料口径（Buff/异常/召唤/子效果） | assumed/draft | dataset_entity:buffs / ailments / minions / skill_components |
+| `skill-timing-node-modifiers` | 技能树/被动节点的时序修正资料口径 | derived/not_implemented | dataset_entity:effects (owner=node) + timing-property-map |
 | `skill-void-supremacy` | Void Supremacy 对减速目标增伤 | assumed/reusable | ruleset_effect:skill-void-supremacy |
 | `skill-vorpal-force` | Vorpal Force 的 Bleed 层数增伤及上限 | derived/reusable | ruleset_effect:skill-vorpal-force |
 | `target-critical-vulnerability` | Critical Vulnerability 目标被暴击率 | assumed/reusable | ruleset_effect:target-critical-vulnerability |
+| `timeline-auxiliary-lifecycle` | BH 时间轴辅助技能动作、资源与 Buff 生命周期 | assumed/validated | ruleset_rule:le-timeline-support-v1 |
 | `urzil-pride-all-attributes-corrupted-condition` | Urzil's Pride：≥7 件 corrupted 非神像装备时 +8 All Attributes | confirmed/reusable | ruleset_rule:knowledge/definitions/ballista-armed-construct… |
 
 ### 3.6 共享定义候选
@@ -431,3 +438,17 @@
 
 `docs/evidence/ballista/` 新增：`ballista-fix-verification-20261113.json`、`ballista-mourningfrost-20261113.json`、`ballista-remaining-equipment-audit-20261113.json`（含 `.zh-CN.md`）、`ballista-remaining-equipment-fixes-20261113.json`、`damage-channel-contract-verification-20261113.json`。
 提取证据目录同步新增 7 个机制条目、更新 1 个共享定义条目（`_index.json` 共 113 条）。
+
+## 8. 2026-12-01 时序实验室（v0.5.0）
+
+时序实验室已并入 `tools/skill_timeline/`；时序计伤只覆盖黑洞 `bh2` 与 Flame Reave `fr11mv` 的已建模变体。以下 5 条为**资料层 / 绑定层**索引，资料齐备不等于运行时支持：
+
+| mechanism_id | 标题 | evidence / implementation | 入口 | 适用范围 |
+|---|---|---|---|---|
+| `skill-timing-base-action` | 全技能基础动作率与动作时间口径（资料层） | derived / draft | `knowledge/mechanisms/skill-timing-base-action.json`；[`tools/phase3/rules/skill-timing-v1.json`](../tools/phase3/rules/skill-timing-v1.json) `skills[].action` | 182 个玩家技能的动作率资料；引导、无速度缩放位移等例外与 useDelay / 后摇未决 |
+| `skill-timing-cooldown-charges` | 全技能冷却与充能时序口径（资料层） | derived / validated（BH 口径） | `knowledge/mechanisms/skill-timing-cooldown-charges.json`；`skill-timing-v1.json` `skills[].charges`、`modifiers` | 冷却 = 1 / chargesGainedPerSecond（与官方页 29/29 相符）；起算事件与多充能调度未决 |
+| `skill-timing-effect-lifecycle` | 全技能效果生命周期资料口径（Buff/异常/召唤/子效果） | assumed / draft | `knowledge/mechanisms/skill-timing-effect-lifecycle.json`；`skill-timing-v1.json` `effects` | 有固定时长的 Buff 有限；大量 Buff 时长与刷新规则未决（刷新属产品规则） |
+| `skill-timing-node-modifiers` | 技能树/被动节点的时序修正资料口径 | derived / not_implemented | `knowledge/mechanisms/skill-timing-node-modifiers.json`；`skill-timing-v1.json` `modifiers` | 1,104 条节点时序修正；property 号非全局唯一，分类须用显示名；装备侧时序修正未解码 |
+| `timeline-auxiliary-lifecycle` | BH 时间轴辅助技能动作、资源与 Buff 生命周期 | assumed / validated | `knowledge/mechanisms/timeline-auxiliary-lifecycle.json`；[`tools/phase3/rules/timeline-support-v1.json`](../tools/phase3/rules/timeline-support-v1.json) | Meteor / Flame Ward / Enchant Weapon / Frost Wall 对 BH 的动作、资源与 Buff 联动 |
+
+外部证据：`docs/evidence/skill-timing/timing-mechanics-public-20261115.zh-CN.md`；辅助技能证据：`docs/evidence/timeline-auxiliary-lifecycle-20261115.zh-CN.md`；Flame Reave 时间轴口径：`docs/evidence/timeline-flame-reave-20261125.zh-CN.md`。绑定接口见 [contracts/timeline-skill-binding-v1.zh-CN.md](contracts/timeline-skill-binding-v1.zh-CN.md)，字段口径见 [contracts/skill-timing-fields.zh-CN.md](contracts/skill-timing-fields.zh-CN.md)。

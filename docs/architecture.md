@@ -33,6 +33,7 @@ planner payload ─────────┼─→ BuildSpec v1 ──→ calc
 | [`tools/build_import/`](../tools/build_import/README.md) | planner payload / 存档结果 → BuildSpec v1；导出 calculation-input-v1；BD 可视化 | `python -m le_build` |
 | [`tools/affix_db/`](../tools/affix_db/) | 词缀 × 基底 × 位置 roll 范围数据库；`affix_base_ranges` 是唯一权威范围表 | `python tools/affix_db/run.py` |
 | [`tools/bd_editor/`](../tools/bd_editor/) | 本机 BD 配置工作台：导入/复制/编辑、条件、计算编排、比较与只读报告 | `\scripts\le.ps1 editor` | 本机工作区 `data/editor-workspace/`；数值复用统一引擎 |
+| [`tools/skill_timeline/`](../tools/skill_timeline/README.md) | 时序实验室：事件调度、动作/资源、Buff 生命周期、持续效果与曲线；按事件复用统一伤害求值，不复制伤害公式；编辑器详情页「时间轴模式」与独立实验室共用同一模块 | `python -m skilltimeline serve --port 8871` |
 | [`tools/phase3/`](../tools/phase3/README.md) | **计算引擎**：输入快照、计划编译/执行、条件效果、结果门禁、报告 UI、本机重算服务 | `python -m le_calc` |
 | [`tools/knowledge/`](../tools/knowledge/README.md) | 知识索引构建与查询（`knowledge rebuild/search/show` 的实现） | `python -m le_knowledge` |
 | [`tools/ingest/`](../tools/ingest/) | 数据提取与规范化（LE Tools / Tunklab → SQLite dataset）；研究/重建用，普通计算不需要 | `python -m le_data.cli` |
